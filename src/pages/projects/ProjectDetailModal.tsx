@@ -27,6 +27,7 @@ import {
 } from '../../store/slices/projectsSlice';
 import { springConfig } from '../../common/motion/motion-skills';
 import { isErr, validateProjectForm, type FieldErrors } from '../../common/fp';
+import { PlotyIcon } from '../../components/PlotyIcon';
 
 interface ProjectDetailModalProps {
   project: ProjectItem;
@@ -159,40 +160,50 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ploty-charcoal/60 backdrop-blur-sm">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
         <motion.div
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
           transition={springConfig.tactile}
-          className="bg-ploty-white text-ploty-charcoal w-full max-w-2xl rounded-3xl shadow-tactile overflow-hidden flex flex-col max-h-[90vh]"
+          className="bg-theme-card text-theme-text border-2 border-theme-border w-full max-w-2xl rounded-3xl shadow-tactile overflow-hidden flex flex-col max-h-[90vh]"
         >
           {/* Header */}
           <div
-            className="p-6 flex items-center justify-between text-ploty-white gap-3"
+            className="relative p-6 flex items-center justify-between text-white gap-3 overflow-hidden"
             style={{ backgroundColor: project.colorHex || '#312F30' }}
           >
-            <div className="flex items-center gap-3 min-w-0">
-              <span className="text-3xl shrink-0">{project.icon || '🚀'}</span>
+            <div className="absolute inset-0 bg-gradient-to-r from-black/35 via-black/20 to-black/35 pointer-events-none" />
+            <div className="relative z-10 flex items-center gap-3 min-w-0">
+              <div className="w-12 h-12 rounded-2xl bg-black/25 border border-white/25 flex items-center justify-center shrink-0">
+                <PlotyIcon
+                  name={project.icon || 'solar:rocket-2-bold-duotone'}
+                  size={28}
+                  className="text-white"
+                />
+              </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="text-xl font-black truncate">{project.name}</h3>
-                  <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-lg bg-ploty-white/20">
+                  <h3 className="text-xl font-black truncate text-white">
+                    {project.name}
+                  </h3>
+                  <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-lg bg-black/30 border border-white/25 text-white">
                     {project.isTeamProject ? 'Equipo' : 'Individual'}
                   </span>
                 </div>
-                <p className="text-xs text-ploty-white/80 line-clamp-1">
+                <p className="text-xs text-white/90 line-clamp-1">
                   {project.description || 'Sin descripción'}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="relative z-10 flex items-center gap-2 shrink-0">
               {isOwnerOrAdmin && (
                 <button
                   onClick={() => setIsEditing((prev) => !prev)}
                   title="Editar proyecto"
-                  className="p-2 rounded-2xl bg-ploty-white/20 hover:bg-ploty-white/30 text-ploty-white transition-colors cursor-pointer"
+                  aria-label="Editar proyecto"
+                  className="p-2 rounded-2xl bg-black/25 hover:bg-black/40 text-white border border-white/20 transition-colors cursor-pointer"
                 >
                   <Pencil className="w-4 h-4" />
                 </button>
@@ -201,14 +212,16 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
                 <button
                   onClick={handleDeleteProject}
                   title="Eliminar proyecto"
-                  className="p-2 rounded-2xl bg-ploty-coral/80 hover:bg-ploty-coral text-ploty-white transition-colors cursor-pointer"
+                  aria-label="Eliminar proyecto"
+                  className="p-2 rounded-2xl bg-rose-600/90 hover:bg-rose-600 text-white border border-white/20 transition-colors cursor-pointer"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
               )}
               <button
                 onClick={onClose}
-                className="p-2 rounded-2xl bg-ploty-white/20 hover:bg-ploty-white/30 text-ploty-white transition-colors cursor-pointer"
+                aria-label="Cerrar detalles del proyecto"
+                className="p-2 rounded-2xl bg-black/25 hover:bg-black/40 text-white border border-white/20 transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -221,40 +234,40 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
               <form
                 onSubmit={handleSaveEdit}
                 noValidate
-                className="p-4 rounded-2xl bg-ploty-sage/15 border-2 border-ploty-periwinkle/30 space-y-3"
+                className="p-4 rounded-2xl bg-theme-elevated border-2 border-theme-primary/40 space-y-3"
               >
-                <h4 className="text-xs font-black uppercase tracking-wider text-ploty-periwinkle">
+                <h4 className="text-xs font-black uppercase tracking-wider text-theme-primary">
                   Editar Proyecto
                 </h4>
                 <div>
-                  <label className="block text-[11px] font-black uppercase text-ploty-charcoal mb-1">
+                  <label className="block text-[11px] font-black uppercase text-theme-text mb-1">
                     Nombre *
                   </label>
                   <input
                     type="text"
                     value={editName}
                     onChange={(e) => setEditName(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-ploty-white border border-ploty-charcoal/15 text-xs font-bold focus:outline-none focus:border-ploty-periwinkle"
+                    className="w-full px-3 py-2 rounded-xl bg-theme-card border-2 border-theme-border text-theme-text text-xs font-bold focus:outline-none focus:border-theme-primary"
                   />
                   {editErrors.name && (
-                    <p className="mt-1 text-[11px] font-bold text-ploty-coral">
+                    <p className="mt-1 text-[11px] font-bold text-theme-accent">
                       {editErrors.name}
                     </p>
                   )}
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-black uppercase text-ploty-charcoal mb-1">
+                  <label className="block text-[11px] font-black uppercase text-theme-text mb-1">
                     Descripción
                   </label>
                   <textarea
                     rows={2}
                     value={editDescription}
                     onChange={(e) => setEditDescription(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-ploty-white border border-ploty-charcoal/15 text-xs font-medium resize-none focus:outline-none focus:border-ploty-periwinkle"
+                    className="w-full px-3 py-2 rounded-xl bg-theme-card border-2 border-theme-border text-theme-text text-xs font-medium resize-none focus:outline-none focus:border-theme-primary"
                   />
                   {editErrors.description && (
-                    <p className="mt-1 text-[11px] font-bold text-ploty-coral">
+                    <p className="mt-1 text-[11px] font-bold text-theme-accent">
                       {editErrors.description}
                     </p>
                   )}
@@ -265,10 +278,10 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setEditIsTeam(false)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1 cursor-pointer ${
+                      className={`px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1 cursor-pointer border ${
                         !editIsTeam
-                          ? 'bg-ploty-charcoal text-ploty-white'
-                          : 'bg-ploty-white text-ploty-charcoal/70 border border-ploty-charcoal/15'
+                          ? 'bg-theme-primary text-theme-text-inverse border-theme-primary'
+                          : 'bg-theme-card text-theme-text-secondary border-theme-border'
                       }`}
                     >
                       <User className="w-3.5 h-3.5" /> Individual
@@ -276,10 +289,10 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setEditIsTeam(true)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1 cursor-pointer ${
+                      className={`px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1 cursor-pointer border ${
                         editIsTeam
-                          ? 'bg-ploty-periwinkle text-ploty-white'
-                          : 'bg-ploty-white text-ploty-charcoal/70 border border-ploty-charcoal/15'
+                          ? 'bg-theme-primary text-theme-text-inverse border-theme-primary'
+                          : 'bg-theme-card text-theme-text-secondary border-theme-border'
                       }`}
                     >
                       <Users className="w-3.5 h-3.5" /> En Equipo
@@ -290,13 +303,13 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setIsEditing(false)}
-                      className="px-3 py-1.5 rounded-xl text-xs font-bold text-ploty-charcoal/70 hover:bg-ploty-sage/30 cursor-pointer"
+                      className="px-3 py-1.5 rounded-xl text-xs font-bold text-theme-text-secondary hover:bg-theme-card cursor-pointer"
                     >
                       Cancelar
                     </button>
                     <button
                       type="submit"
-                      className="px-4 py-1.5 rounded-xl bg-ploty-periwinkle text-ploty-white text-xs font-black flex items-center gap-1 cursor-pointer"
+                      className="px-4 py-1.5 rounded-xl bg-theme-primary text-theme-text-inverse text-xs font-black flex items-center gap-1 cursor-pointer"
                     >
                       <Save className="w-3.5 h-3.5" /> Guardar
                     </button>
@@ -307,33 +320,37 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
 
             {/* Summary Metrics aligned with backend progressSummary */}
             <div className="grid grid-cols-3 gap-3">
-              <div className="p-3.5 rounded-2xl bg-ploty-sage/20 border border-ploty-charcoal/10 flex items-center gap-2.5">
-                <Clock className="w-5 h-5 text-ploty-charcoal/70" />
+              <div className="p-3.5 rounded-2xl bg-theme-elevated border border-theme-border flex items-center gap-2.5">
+                <Clock className="w-5 h-5 text-theme-text-secondary shrink-0" />
                 <div>
-                  <p className="text-[11px] font-bold text-ploty-charcoal/70">
+                  <p className="text-[11px] font-bold text-theme-text-secondary">
                     Total Tareas
                   </p>
-                  <p className="text-base font-black">{totalTasks}</p>
+                  <p className="text-base font-black text-theme-text">{totalTasks}</p>
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-ploty-sage/20 border border-ploty-charcoal/10 flex items-center gap-2.5">
-                <CheckCircle2 className="w-5 h-5 text-ploty-coral" />
+              <div className="p-3.5 rounded-2xl bg-theme-elevated border border-theme-border flex items-center gap-2.5">
+                <CheckCircle2 className="w-5 h-5 text-theme-accent shrink-0" />
                 <div>
-                  <p className="text-[11px] font-bold text-ploty-charcoal/70">
+                  <p className="text-[11px] font-bold text-theme-text-secondary">
                     Completadas
                   </p>
-                  <p className="text-base font-black">{completedTasks}</p>
+                  <p className="text-base font-black text-theme-text">
+                    {completedTasks}
+                  </p>
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-ploty-sage/20 border border-ploty-charcoal/10 flex items-center gap-2.5">
-                <Shield className="w-5 h-5 text-ploty-periwinkle" />
+              <div className="p-3.5 rounded-2xl bg-theme-elevated border border-theme-border flex items-center gap-2.5">
+                <Shield className="w-5 h-5 text-theme-primary shrink-0" />
                 <div>
-                  <p className="text-[11px] font-bold text-ploty-charcoal/70">
+                  <p className="text-[11px] font-bold text-theme-text-secondary">
                     Progreso
                   </p>
-                  <p className="text-base font-black">{progressPercent}%</p>
+                  <p className="text-base font-black text-theme-text">
+                    {progressPercent}%
+                  </p>
                 </div>
               </div>
             </div>
@@ -341,8 +358,8 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
             {/* Team Members Section */}
             <div>
               <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center gap-2 text-sm font-black uppercase tracking-wider text-ploty-charcoal">
-                  <Users className="w-4 h-4 text-ploty-periwinkle" />
+                <div className="flex items-center gap-2 text-sm font-black uppercase tracking-wider text-theme-text">
+                  <Users className="w-4 h-4 text-theme-primary" />
                   <span>Equipo del Proyecto ({memberCount})</span>
                 </div>
               </div>
@@ -361,30 +378,32 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
                     return (
                       <div
                         key={member.id}
-                        className="p-3 rounded-2xl bg-ploty-sage/15 border border-ploty-charcoal/10 flex items-center justify-between gap-3"
+                        className="p-3 rounded-2xl bg-theme-elevated border border-theme-border flex items-center justify-between gap-3"
                       >
-                        <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
                           {avatarUrl ? (
                             <img
                               src={avatarUrl}
                               alt={username}
-                              className="w-8 h-8 rounded-full object-cover"
+                              className="w-8 h-8 rounded-full object-cover shrink-0"
                             />
                           ) : (
-                            <div className="w-8 h-8 rounded-full bg-ploty-periwinkle/30 flex items-center justify-center font-bold text-xs text-ploty-charcoal">
+                            <div className="w-8 h-8 rounded-full bg-theme-primary/20 border border-theme-primary/40 flex items-center justify-center font-bold text-xs text-theme-primary shrink-0">
                               {(username || 'U').slice(0, 2).toUpperCase()}
                             </div>
                           )}
-                          <div>
-                            <p className="text-xs font-black">{username}</p>
-                            <p className="text-[11px] text-ploty-charcoal/60">
+                          <div className="min-w-0">
+                            <p className="text-xs font-black text-theme-text truncate">
+                              {username}
+                            </p>
+                            <p className="text-[11px] text-theme-text-muted truncate">
                               {email}
                             </p>
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-2">
-                          <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-xl bg-ploty-charcoal text-ploty-white">
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-xl bg-theme-primary/15 border border-theme-primary/40 text-theme-primary">
                             {member.role}
                           </span>
 
@@ -395,7 +414,8 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
                               <button
                                 onClick={() => handleRemoveMember(memberUserId)}
                                 title="Remover miembro"
-                                className="p-1.5 rounded-xl hover:bg-ploty-coral/10 text-ploty-coral transition-colors cursor-pointer"
+                                aria-label="Remover miembro"
+                                className="p-1.5 rounded-xl hover:bg-theme-accent/15 text-theme-accent transition-colors cursor-pointer"
                               >
                                 <Trash2 className="w-4 h-4" />
                               </button>
@@ -405,29 +425,29 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
                     );
                   })
                 ) : (
-                  <p className="text-xs text-ploty-charcoal/60 italic py-2">
+                  <p className="text-xs text-theme-text-muted italic py-2">
                     No hay otros colaboradores agregados.
                   </p>
                 )}
               </div>
             </div>
 
-            {/* Member Search & Invitation (Owner/Admin only) — Roles aligned: MEMBER & ADMIN only */}
+            {/* Member Search & Invitation (Owner/Admin only) */}
             {isOwnerOrAdmin && (
-              <div className="pt-4 border-t border-ploty-charcoal/10">
-                <label className="block text-xs font-black uppercase tracking-wider text-ploty-charcoal mb-2">
+              <div className="pt-4 border-t border-theme-border">
+                <label className="block text-xs font-black uppercase tracking-wider text-theme-text mb-2">
                   Invitar Colaborador por Búsqueda Reactiva
                 </label>
 
                 <div className="flex items-center gap-2 mb-3">
                   <div className="relative flex-1">
-                    <Search className="w-4 h-4 text-ploty-charcoal/50 absolute left-3 top-3" />
+                    <Search className="w-4 h-4 text-theme-text-muted absolute left-3 top-3" />
                     <input
                       type="text"
                       value={searchQuery}
                       onChange={handleSearchChange}
                       placeholder="Buscar por usuario o email (ej. ana)..."
-                      className="w-full pl-9 pr-4 py-2.5 rounded-2xl bg-ploty-sage/20 border-2 border-ploty-charcoal/10 focus:border-ploty-periwinkle focus:outline-none text-xs font-medium"
+                      className="w-full pl-9 pr-4 py-2.5 rounded-2xl bg-theme-elevated text-theme-text placeholder:text-theme-text-muted border-2 border-theme-border focus:border-theme-primary focus:outline-none text-xs font-medium"
                     />
                   </div>
 
@@ -436,7 +456,7 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
                     onChange={(e) =>
                       setSelectedRole(e.target.value as 'MEMBER' | 'ADMIN')
                     }
-                    className="px-3 py-2.5 rounded-2xl bg-ploty-sage/20 border-2 border-ploty-charcoal/10 text-xs font-bold focus:outline-none"
+                    className="px-3 py-2.5 rounded-2xl bg-theme-elevated text-theme-text border-2 border-theme-border text-xs font-bold focus:outline-none focus:border-theme-primary"
                   >
                     <option value="MEMBER">Member</option>
                     <option value="ADMIN">Admin</option>
@@ -444,13 +464,13 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
                 </div>
 
                 {searchLoading && (
-                  <p className="text-xs text-ploty-periwinkle font-bold animate-pulse">
+                  <p className="text-xs text-theme-primary font-bold animate-pulse">
                     Buscando usuarios en el servidor...
                   </p>
                 )}
 
                 {searchResults.length > 0 && (
-                  <div className="space-y-1.5 border border-ploty-charcoal/10 p-2 rounded-2xl bg-ploty-sage/10 max-h-36 overflow-y-auto">
+                  <div className="space-y-1.5 border border-theme-border p-2 rounded-2xl bg-theme-elevated max-h-36 overflow-y-auto">
                     {searchResults.map((u) => {
                       const alreadyMember = project.members?.some(
                         (m) => (m.user?.id || m.userId) === u.id,
@@ -458,23 +478,25 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
                       return (
                         <div
                           key={u.id}
-                          className="flex items-center justify-between p-2 rounded-xl bg-ploty-white hover:bg-ploty-sage/20 transition-colors"
+                          className="flex items-center justify-between p-2 rounded-xl bg-theme-card border border-theme-border/60 hover:border-theme-primary/50 transition-colors"
                         >
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs font-black">{u.username}</span>
-                            <span className="text-[11px] text-ploty-charcoal/60">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="text-xs font-black text-theme-text truncate">
+                              {u.username}
+                            </span>
+                            <span className="text-[11px] text-theme-text-muted truncate">
                               ({u.email})
                             </span>
                           </div>
 
                           {alreadyMember ? (
-                            <span className="text-[10px] font-bold text-ploty-charcoal/50 uppercase">
+                            <span className="text-[10px] font-bold text-theme-text-muted uppercase shrink-0">
                               Ya en proyecto
                             </span>
                           ) : (
                             <button
                               onClick={() => handleAddMember(u.id)}
-                              className="px-2.5 py-1 rounded-xl bg-ploty-periwinkle text-ploty-white text-xs font-black flex items-center gap-1 shadow-sm hover:opacity-90 cursor-pointer"
+                              className="shrink-0 px-2.5 py-1 rounded-xl bg-theme-primary text-theme-text-inverse text-xs font-black flex items-center gap-1 shadow-sm hover:opacity-90 cursor-pointer"
                             >
                               <UserPlus className="w-3.5 h-3.5" /> Agregar
                             </button>

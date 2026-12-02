@@ -84,7 +84,7 @@ describe('Pure Functional Form Validators (form-validators.fp.ts)', () => {
   });
 
   describe('validateActivityForm', () => {
-    it('validates title length, recurrence interval, and reward ranges', () => {
+    it('validates title length, recurrence interval, and reward ranges (projectId optional by default)', () => {
       const badRes = validateActivityForm({
         title: 'Hi',
         type: 'RECURRING',
@@ -96,9 +96,89 @@ describe('Pure Functional Form Validators (form-validators.fp.ts)', () => {
       expect(isErr(badRes)).toBe(true);
       if (isErr(badRes)) {
         expect(badRes.error.title).toBeDefined();
+        expect(badRes.error.projectId).toBeUndefined();
         expect(badRes.error.recurrenceInterval).toBeDefined();
         expect(badRes.error.xpReward).toBeDefined();
         expect(badRes.error.coinReward).toBeDefined();
+      }
+    });
+
+    it('allows creating an independent activity without projectId by default', () => {
+      const res = validateActivityForm({
+        title: 'Actividad independiente diaria',
+        type: 'SINGLE',
+        priority: 'MEDIUM',
+        projectId: '   ',
+      });
+      expect(isOk(res)).toBe(true);
+      if (isOk(res)) {
+        expect(res.value.projectId).toBeUndefined();
+        expect(res.value.trackingMode).toBe('CHECKLIST');
+      }
+    });
+
+    it('rejects missing projectId only when requireProject is explicitly true', () => {
+      const res = validateActivityForm({
+        title: 'Actividad con proyecto requerido',
+        type: 'SINGLE',
+        priority: 'MEDIUM',
+        projectId: '   ',
+        requireProject: true,
+      });
+      expect(isErr(res)).toBe(true);
+      if (isErr(res)) {
+        expect(res.error.projectId).toBeDefined();
+      }
+    });
+
+    it('validates COUNTER trackingMode fields (targetValue, stepValue, unit)', () => {
+      const validCounter = validateActivityForm({
+        title: 'Leer libro técnico',
+        type: 'RECURRING',
+        priority: 'HIGH',
+        trackingMode: 'COUNTER',
+        targetValue: '20',
+        stepValue: '5',
+        unit: '  páginas ',
+        category: 'Estudio',
+      });
+      expect(isOk(validCounter)).toBe(true);
+      if (isOk(validCounter)) {
+        expect(validCounter.value.trackingMode).toBe('COUNTER');
+        expect(validCounter.value.targetValue).toBe(20);
+        expect(validCounter.value.stepValue).toBe(5);
+        expect(validCounter.value.unit).toBe('páginas');
+        expect(validCounter.value.category).toBe('Estudio');
+      }
+
+      const invalidCounter = validateActivityForm({
+        title: 'Beber agua',
+        type: 'RECURRING',
+        priority: 'MEDIUM',
+        trackingMode: 'COUNTER',
+        targetValue: 10,
+        stepValue: 15, // exceeds targetValue
+        unit: '   ',
+      });
+      expect(isErr(invalidCounter)).toBe(true);
+      if (isErr(invalidCounter)) {
+        expect(invalidCounter.error.stepValue).toBeDefined();
+        expect(invalidCounter.error.unit).toBeDefined();
+      }
+
+      const outOfRangeTarget = validateActivityForm({
+        title: 'Meta inválida',
+        type: 'SINGLE',
+        priority: 'LOW',
+        trackingMode: 'COUNTER',
+        targetValue: 0,
+        stepValue: 1,
+        unit: 'x'.repeat(31),
+      });
+      expect(isErr(outOfRangeTarget)).toBe(true);
+      if (isErr(outOfRangeTarget)) {
+        expect(outOfRangeTarget.error.targetValue).toBeDefined();
+        expect(outOfRangeTarget.error.unit).toBeDefined();
       }
     });
 
@@ -109,6 +189,7 @@ describe('Pure Functional Form Validators (form-validators.fp.ts)', () => {
           title: 'Revisar arquitectura FP',
           type: 'SINGLE',
           priority: 'MEDIUM',
+          projectId: '550e8400-e29b-41d4-a716-446655440000',
           dueDate: '2026-11-10',
         },
         refDate,

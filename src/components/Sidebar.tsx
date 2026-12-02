@@ -27,11 +27,11 @@ const navItems: NavItem[] = [
 
 export const Sidebar: React.FC = () => {
   return (
-    <aside className="w-full md:w-64 bg-ploty-charcoal text-ploty-white flex flex-col justify-between p-4 md:p-6 md:min-h-[calc(100vh-65px)] border-r border-ploty-white/10 shadow-tactile">
+    <aside className="w-full md:w-64 bg-theme-card text-theme-text flex flex-col justify-between p-4 md:p-6 md:min-h-[calc(100vh-65px)] border-b md:border-b-0 md:border-r-2 border-theme-border shadow-sm transition-colors">
       <div className="flex flex-col gap-6">
         {/* Navigation Section */}
-        <div className="flex items-center gap-2 px-3 text-xs font-black uppercase tracking-widest text-ploty-sage/70">
-          <Layers className="w-4 h-4 text-ploty-periwinkle" />
+        <div className="flex items-center gap-2 px-3 text-xs font-black uppercase tracking-widest text-theme-text-muted">
+          <Layers className="w-4 h-4 text-theme-primary" />
           <span>Navegación Bento</span>
         </div>
 
@@ -41,10 +41,10 @@ export const Sidebar: React.FC = () => {
               key={item.to}
               to={item.to}
               className={({ isActive }) =>
-                `relative flex items-center gap-3 px-4 py-3 rounded-2xl font-bold text-sm transition-all whitespace-nowrap ${
+                `relative z-0 flex items-center gap-3 px-4 py-3 rounded-2xl font-bold text-sm transition-all whitespace-nowrap ${
                   isActive
-                    ? 'text-ploty-white shadow-tactile-sm'
-                    : 'text-ploty-white/70 hover:text-ploty-white hover:bg-ploty-white/5'
+                    ? 'text-theme-primary font-black'
+                    : 'text-theme-text-secondary hover:text-theme-text hover:bg-theme-elevated'
                 }`
               }
             >
@@ -53,7 +53,7 @@ export const Sidebar: React.FC = () => {
                   {isActive && (
                     <motion.div
                       layoutId="sidebarActiveBackground"
-                      className="absolute inset-0 bg-ploty-periwinkle rounded-2xl -z-10 shadow-tactile-sm"
+                      className="absolute inset-0 bg-theme-primary/15 border-2 border-theme-primary/40 rounded-2xl -z-10 shadow-sm"
                       transition={springConfig.tactile}
                     />
                   )}
@@ -66,15 +66,15 @@ export const Sidebar: React.FC = () => {
         </nav>
       </div>
 
-      {/* Gamification Level 0 Footer Banner */}
-      <div className="hidden md:block mt-8 p-4 rounded-3xl bg-ploty-white/5 border border-ploty-white/10">
+      {/* Gamification Footer Banner */}
+      <div className="hidden md:block mt-8 p-4 rounded-3xl bg-theme-elevated border-2 border-theme-border">
         <div className="flex items-center gap-2 mb-2">
-          <div className="w-2.5 h-2.5 rounded-full bg-ploty-gold animate-ping" />
-          <span className="text-[11px] font-black uppercase tracking-wider text-ploty-gold">
-            Paleta Nivel 0
+          <div className="w-2.5 h-2.5 rounded-full bg-theme-gold animate-ping" />
+          <span className="text-[11px] font-black uppercase tracking-wider text-theme-gold">
+            Motor Tactile Bento
           </span>
         </div>
-        <p className="text-xs text-ploty-white/70 leading-relaxed">
+        <p className="text-xs text-theme-text-secondary leading-relaxed">
           Diseño Tactile Bento con soporte completo para programación funcional y recompensas dopamínicas.
         </p>
       </div>

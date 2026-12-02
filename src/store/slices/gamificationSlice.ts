@@ -15,7 +15,20 @@ export interface CatalogItem {
   canAfford: boolean;
 }
 
-export interface LeaderboardUser {
+export type LeagueTier = 'BRONZE' | 'SILVER' | 'GOLD' | 'DIAMOND' | 'LEGEND';
+
+export type LeaderboardPeriod = 'all' | 'weekly';
+
+export interface LeaderboardStanding {
+  rank: number;
+  league: LeagueTier;
+  xp: number;
+  xpToNextRank: number;
+  rivalUsername: string | null;
+}
+
+export interface LeaderboardEntry {
+  userId?: string;
   rank: number;
   id: string;
   username: string;
@@ -24,6 +37,16 @@ export interface LeaderboardUser {
   level: number;
   currentStreak: number;
   equippedMedal?: any;
+  league?: LeagueTier;
+  isTopThree?: boolean;
+}
+
+export type LeaderboardUser = LeaderboardEntry;
+
+export interface LeaderboardResponse {
+  period: LeaderboardPeriod;
+  entries: LeaderboardEntry[];
+  myStanding: LeaderboardStanding | null;
 }
 
 export interface FloatingRewardNotification {
@@ -39,7 +62,9 @@ export interface FloatingRewardNotification {
 
 export interface GamificationState {
   catalog: CatalogItem[];
-  leaderboard: LeaderboardUser[];
+  leaderboard: LeaderboardEntry[];
+  leaderboardPeriod: LeaderboardPeriod;
+  myStanding: LeaderboardStanding | null;
   equippedTheme: CatalogItem | null;
   equippedMedal: CatalogItem | null;
   equippedFrame: CatalogItem | null;
@@ -54,6 +79,8 @@ export interface GamificationState {
 const initialState: GamificationState = {
   catalog: [],
   leaderboard: [],
+  leaderboardPeriod: 'all',
+  myStanding: null,
   equippedTheme: null,
   equippedMedal: null,
   equippedFrame: null,
@@ -118,15 +145,25 @@ export const equipItem = createAsyncThunk(
   },
 );
 
+export type FetchLeaderboardParams =
+  | string
+  | { projectId?: string; period?: LeaderboardPeriod }
+  | undefined;
+
 export const fetchLeaderboard = createAsyncThunk(
   'gamification/fetchLeaderboard',
-  async (projectId: string | undefined, { rejectWithValue }) => {
+  async (arg: FetchLeaderboardParams, { rejectWithValue }) => {
     try {
-      const url = projectId
-        ? `/gamification/leaderboard?projectId=${projectId}`
-        : '/gamification/leaderboard';
-      const response = await api.get(url);
-      return response.data;
+      const params: Record<string, string> = {};
+      if (typeof arg === 'string') {
+        if (arg) params.projectId = arg;
+      } else if (arg && typeof arg === 'object') {
+        if (arg.projectId) params.projectId = arg.projectId;
+        if (arg.period) params.period = arg.period;
+      }
+
+      const response = await api.get('/gamification/leaderboard', { params });
+      return response.data as LeaderboardResponse | LeaderboardEntry[];
     } catch (err: any) {
       const msg = err.response?.data?.message || 'Failed to fetch leaderboard';
       return rejectWithValue(Array.isArray(msg) ? msg[0] : msg);
@@ -178,6 +215,9 @@ export const gamificationSlice = createSlice({
     clearAllRewardNotifications: (state) => {
       state.rewardQueue = [];
     },
+    setLeaderboardPeriod: (state, action: PayloadAction<LeaderboardPeriod>) => {
+      state.leaderboardPeriod = action.payload;
+    },
   },
   extraReducers: (builder) => {
     // fetchCatalog
@@ -188,7 +228,7 @@ export const gamificationSlice = createSlice({
     builder.addCase(fetchCatalog.fulfilled, (state, action) => {
       state.loading = false;
       state.catalog = action.payload;
-      // sync all 4 equipped cosmetic slots
+   
       const equippedTh = action.payload.find(
         (i: CatalogItem) => i.type === 'THEME' && i.isEquipped,
       );
@@ -245,7 +285,6 @@ export const gamificationSlice = createSlice({
           state.equippedTitle = item;
         }
       }
-      // Update catalog flags
       state.catalog = state.catalog.map((i) => {
         const sameSlot = isFrameSlot
           ? i.type === 'AVATAR_FRAME' || i.type === 'FRAME'
@@ -259,7 +298,35 @@ export const gamificationSlice = createSlice({
 
     // fetchLeaderboard
     builder.addCase(fetchLeaderboard.fulfilled, (state, action) => {
-      state.leaderboard = action.payload;
+      const payload = action.payload as
+        | LeaderboardEntry[]
+        | Partial<LeaderboardResponse>
+        | null
+        | undefined;
+      const arg = action.meta?.arg;
+      const argPeriod =
+        typeof arg === 'object' && arg?.period ? arg.period : undefined;
+
+      if (Array.isArray(payload)) {
+        state.leaderboard = payload;
+        state.myStanding = null;
+        if (argPeriod) {
+          state.leaderboardPeriod = argPeriod;
+        }
+      } else if (payload && typeof payload === 'object') {
+        state.leaderboard = Array.isArray(payload.entries)
+          ? payload.entries
+          : [];
+        state.myStanding = payload.myStanding ?? null;
+        if (payload.period === 'all' || payload.period === 'weekly') {
+          state.leaderboardPeriod = payload.period;
+        } else if (argPeriod) {
+          state.leaderboardPeriod = argPeriod;
+        }
+      } else {
+        state.leaderboard = [];
+        state.myStanding = null;
+      }
     });
   },
 });
@@ -271,6 +338,7 @@ export const {
   queueRewardNotification,
   dismissRewardNotification,
   clearAllRewardNotifications,
+  setLeaderboardPeriod,
 } = gamificationSlice.actions;
 
 export default gamificationSlice.reducer;

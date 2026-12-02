@@ -10,19 +10,86 @@ import {
   selectFilteredActivities,
   type ActivityItem,
   type ActivityFilters,
+  type ActivityTrackingMode,
 } from '../../common/fp/activity-selectors.fp';
+
+export type Activity = ActivityItem;
+export type { ActivityItem, ActivityFilters, ActivityTrackingMode };
+
+export interface CreateActivityPayload {
+  title: string;
+  description?: string;
+  type: 'SINGLE' | 'RECURRING';
+  recurrence?: string;
+  recurrenceInterval?: number;
+  priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+  xpReward?: number;
+  coinReward?: number;
+  dueDate?: string | null;
+  projectId?: string | null;
+  assigneeId?: string | null;
+  trackingMode?: ActivityTrackingMode;
+  targetValue?: number | null;
+  currentValue?: number;
+  unit?: string | null;
+  stepValue?: number;
+  category?: string | null;
+}
+
+export type UpdateActivityPayload = Partial<ActivityItem>;
+
+export interface ActivityProgressResult {
+  nextValue: number;
+  progressPercent: number;
+  crossedMilestones: number[];
+  milestoneBonusXp: number;
+  isCompleted: boolean;
+}
+
+export interface ActivityCompletedResult {
+  activity?: ActivityItem;
+  log?: any;
+  xpEarned?: number;
+  coinsEarned?: number;
+  newLevel?: number;
+  leveledUp?: boolean;
+  previousLevel?: number;
+  newStreak?: number;
+  isCriticalBonus?: boolean;
+  criticalBonusXp?: number;
+  criticalBonusCoins?: number;
+  unlockedMedals?: any[];
+  updatedUser?: any;
+}
+
+export interface UpdateActivityProgressResponse {
+  activity: ActivityItem;
+  progress?: ActivityProgressResult;
+  milestoneBonusXp?: number;
+  completedResult?: ActivityCompletedResult | null;
+  updatedUser?: any;
+}
 
 export interface CompletionReward {
   xpGained: number;
   coinsGained: number;
-  newLevel: number;
-  newTotalXp: number;
-  newCoins: number;
-  currentStreak: number;
+  xpEarned?: number;
+  coinsEarned?: number;
+  newLevel?: number;
+  newTotalXp?: number;
+  newCoins?: number;
+  currentStreak?: number;
   leveledUp: boolean;
   unlockedMedals?: any[];
   activityTitle: string;
+  isCriticalBonus?: boolean;
+  criticalBonusXp?: number;
+  criticalBonusCoins?: number;
+  milestoneBonusXp?: number;
+  crossedMilestones?: number[];
 }
+
+export type LastRewardFeedback = CompletionReward;
 
 export interface ActivitiesState {
   activities: ActivityItem[];
@@ -39,6 +106,8 @@ const initialState: ActivitiesState = {
   activities: [],
   selectedActivity: null,
   filters: {
+    scope: 'ALL',
+    category: 'ALL',
     type: 'ALL',
     status: 'ALL',
     priority: 'ALL',
@@ -73,19 +142,7 @@ export const fetchActivities = createAsyncThunk(
 export const createActivity = createAsyncThunk(
   'activities/createActivity',
   async (
-    payload: {
-      title: string;
-      description?: string;
-      type: 'SINGLE' | 'RECURRING';
-      recurrence?: string;
-      recurrenceInterval?: number;
-      priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
-      xpReward?: number;
-      coinReward?: number;
-      dueDate?: string | null;
-      projectId?: string | null;
-      assigneeId?: string | null;
-    },
+    payload: CreateActivityPayload,
     { rejectWithValue },
   ) => {
     try {
@@ -101,7 +158,7 @@ export const createActivity = createAsyncThunk(
 export const updateActivity = createAsyncThunk(
   'activities/updateActivity',
   async (
-    payload: { id: string; data: Partial<ActivityItem> },
+    payload: { id: string; data: UpdateActivityPayload },
     { rejectWithValue },
   ) => {
     try {
@@ -109,6 +166,23 @@ export const updateActivity = createAsyncThunk(
       return response.data;
     } catch (err: any) {
       const msg = err.response?.data?.message || 'Failed to update activity';
+      return rejectWithValue(Array.isArray(msg) ? msg[0] : msg);
+    }
+  },
+);
+
+export const updateActivityProgress = createAsyncThunk(
+  'activities/updateActivityProgress',
+  async (
+    { id, delta }: { id: string; delta: number },
+    { rejectWithValue },
+  ) => {
+    try {
+      const response = await api.patch(`/activities/${id}/progress`, { delta });
+      return response.data as UpdateActivityProgressResponse;
+    } catch (err: any) {
+      const msg =
+        err.response?.data?.message || 'Failed to update activity progress';
       return rejectWithValue(Array.isArray(msg) ? msg[0] : msg);
     }
   },
@@ -137,8 +211,7 @@ export const completeActivity = createAsyncThunk(
       const response = await api.post(`/activities/${payload.id}/complete`, {
         note: payload.note,
       });
-      // response.data shape: { activity, reward: { xpGained, coinsGained, newLevel, newTotalXp, newCoins, streakDays, leveledUp }, nextRecurrence }
-      return {
+        return {
         activityId: payload.id,
         title: payload.title || response.data.activity?.title || 'Activity',
         data: response.data,
@@ -218,7 +291,86 @@ export const activitiesSlice = createSlice({
       state.error = action.payload as string;
     });
 
-    // completeActivity
+
+    // updateActivityProgress (COUNTER tracking mode)
+    builder.addCase(updateActivityProgress.pending, (state, action) => {
+      state.completingId = action.meta.arg.id;
+      state.error = null;
+    });
+    builder.addCase(updateActivityProgress.fulfilled, (state, action) => {
+      state.completingId = null;
+      const payload = action.payload;
+      const updatedActivity =
+        payload?.completedResult?.activity ?? payload?.activity;
+      const targetId = updatedActivity?.id ?? action.meta.arg.id;
+
+      if (updatedActivity) {
+        const index = state.activities.findIndex((a) => a.id === targetId);
+        if (index !== -1) {
+          state.activities[index] = {
+            ...state.activities[index],
+            ...updatedActivity,
+          };
+        }
+        if (state.selectedActivity?.id === targetId) {
+          state.selectedActivity = {
+            ...state.selectedActivity,
+            ...updatedActivity,
+          };
+        }
+      }
+
+      const milestoneBonusXp = Number(
+        payload?.milestoneBonusXp ?? payload?.progress?.milestoneBonusXp ?? 0,
+      );
+      const crossedMilestones = payload?.progress?.crossedMilestones ?? [];
+
+      if (payload?.completedResult) {
+        const cr = payload.completedResult;
+        const uUser = cr.updatedUser ?? payload.updatedUser;
+        const xpEarned = Number(cr.xpEarned ?? 0);
+        const coinsEarned = Number(cr.coinsEarned ?? 0);
+        state.lastReward = {
+          xpGained: xpEarned,
+          coinsGained: coinsEarned,
+          xpEarned,
+          coinsEarned,
+          newLevel: cr.newLevel ?? uUser?.level,
+          newTotalXp: uUser?.xp,
+          newCoins: uUser?.coins,
+          currentStreak: cr.newStreak ?? uUser?.currentStreak ?? 1,
+          leveledUp: Boolean(cr.leveledUp),
+          unlockedMedals: cr.unlockedMedals ?? [],
+          activityTitle: updatedActivity?.title ?? 'Activity',
+          isCriticalBonus: Boolean(cr.isCriticalBonus),
+          criticalBonusXp: Number(cr.criticalBonusXp ?? 0),
+          criticalBonusCoins: Number(cr.criticalBonusCoins ?? 0),
+          milestoneBonusXp,
+          crossedMilestones,
+        };
+      } else if (milestoneBonusXp > 0) {
+        state.lastReward = {
+          xpGained: milestoneBonusXp,
+          coinsGained: 0,
+          xpEarned: milestoneBonusXp,
+          coinsEarned: 0,
+          leveledUp: false,
+          unlockedMedals: [],
+          activityTitle: updatedActivity?.title ?? 'Activity',
+          milestoneBonusXp,
+          crossedMilestones,
+          isCriticalBonus: false,
+          criticalBonusXp: 0,
+          criticalBonusCoins: 0,
+        };
+      }
+    });
+    builder.addCase(updateActivityProgress.rejected, (state, action) => {
+      state.completingId = null;
+      state.error =
+        (action.payload as string) || 'Error al actualizar el progreso';
+    });
+
     builder.addCase(completeActivity.pending, (state, action) => {
       state.completingId = action.meta.arg.id;
       state.error = null;
@@ -242,22 +394,66 @@ export const activitiesSlice = createSlice({
         }
       }
 
-      // Store reward details
-      const reward = data.rewards || data.reward || {};
-      const xpGained = reward.xpGained ?? reward.xpEarned ?? 50;
-      const coinsGained = reward.coinsGained ?? reward.coinsEarned ?? 25;
-      const updatedStats = data.updatedStats || data.userStats || {};
+      if (state.selectedActivity?.id === activityId) {
+        if (updatedActivity) {
+          state.selectedActivity = {
+            ...state.selectedActivity,
+            ...updatedActivity,
+          };
+        } else {
+          state.selectedActivity.status = 'COMPLETED';
+        }
+      }
+
+      const reward = data.rewards || data.reward || data || {};
+      const updatedStats =
+        data.updatedStats || data.userStats || data.updatedUser || {};
+      const xpGained = Number(
+        reward.xpGained ?? reward.xpEarned ?? data.xpEarned ?? data.xpGained ?? 0,
+      );
+      const coinsGained = Number(
+        reward.coinsGained ??
+          reward.coinsEarned ??
+          data.coinsEarned ??
+          data.coinsGained ??
+          0,
+      );
+      const isCriticalBonus = Boolean(
+        data.isCriticalBonus ?? reward.isCriticalBonus ?? false,
+      );
+      const criticalBonusXp = Number(
+        data.criticalBonusXp ?? reward.criticalBonusXp ?? 0,
+      );
+      const criticalBonusCoins = Number(
+        data.criticalBonusCoins ?? reward.criticalBonusCoins ?? 0,
+      );
+
       state.lastReward = {
         xpGained,
         coinsGained,
-        newLevel: reward.newLevel ?? updatedStats.level,
+        xpEarned: xpGained,
+        coinsEarned: coinsGained,
+        newLevel: data.newLevel ?? reward.newLevel ?? updatedStats.level,
         newTotalXp: reward.newTotalXp ?? updatedStats.xp,
         newCoins: reward.newCoins ?? updatedStats.coins,
         currentStreak:
-          reward.streakDays ?? reward.currentStreak ?? updatedStats.currentStreak ?? 1,
-        leveledUp: Boolean(reward.leveledUp ?? data.levelUp),
-        unlockedMedals: reward.unlockedMedals || data.newlyUnlockedItems || [],
+          data.newStreak ??
+          reward.streakDays ??
+          reward.currentStreak ??
+          updatedStats.currentStreak ??
+          1,
+        leveledUp: Boolean(data.leveledUp ?? reward.leveledUp ?? data.levelUp),
+        unlockedMedals:
+          data.unlockedMedals ||
+          reward.unlockedMedals ||
+          data.newlyUnlockedItems ||
+          [],
         activityTitle: title,
+        isCriticalBonus,
+        criticalBonusXp,
+        criticalBonusCoins,
+        milestoneBonusXp: Number(data.milestoneBonusXp ?? 0),
+        crossedMilestones: data.crossedMilestones ?? [],
       };
     });
     builder.addCase(completeActivity.rejected, (state, action) => {

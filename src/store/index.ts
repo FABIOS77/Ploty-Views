@@ -7,15 +7,20 @@ import authReducer, {
   syncUserStats,
 } from './slices/authSlice';
 import projectsReducer from './slices/projectsSlice';
-import activitiesReducer, { completeActivity } from './slices/activitiesSlice';
+import activitiesReducer, {
+  completeActivity,
+  updateActivityProgress,
+} from './slices/activitiesSlice';
 import gamificationReducer, { equipItem } from './slices/gamificationSlice';
 import reportsReducer from './slices/reportsSlice';
+import neuroReducer, {
+  activateRestShield,
+  claimAchievementNode,
+  completeFocusSession,
+  completeZenSession,
+} from './slices/neuroSlice';
 
-/**
- * Side-effect isolation layer:
- * Keeps authSlice reducers & normalizeUserProfile 100% pure while
- * persisting JWT token and normalized user profile to localStorage reactively.
- */
+
 const authPersistenceMiddleware = createListenerMiddleware();
 
 authPersistenceMiddleware.startListening({
@@ -25,7 +30,12 @@ authPersistenceMiddleware.startListening({
     fetchUserProfile.fulfilled,
     syncUserStats,
     completeActivity.fulfilled,
+    updateActivityProgress.fulfilled,
     equipItem.fulfilled,
+    completeFocusSession.fulfilled,
+    completeZenSession.fulfilled,
+    activateRestShield.fulfilled,
+    claimAchievementNode.fulfilled,
   ),
   effect: (_action, listenerApi) => {
     const state = listenerApi.getState() as {
@@ -68,6 +78,7 @@ export const store = configureStore({
     activities: activitiesReducer,
     gamification: gamificationReducer,
     reports: reportsReducer,
+    neuro: neuroReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({

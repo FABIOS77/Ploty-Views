@@ -9,12 +9,31 @@
   --ploty-coral: #F66554;
   --ploty-gold: #F9CD61;
   --ploty-sage: #C5D4CA;
+  --ploty-canvas: #C5D4CA;
+  --ploty-card: #FFFFFF;
+  --ploty-dark: #312F30;
+  --ploty-primary: #7477FF;
+  --ploty-accent: #F66554;
+  --ploty-text: #0F172A;
+
+  /* Default Light Theme Semantic RGB Channels (Ploty Tactile Bento) */
+  --ploty-rgb-canvas: 197 212 202;
+  --ploty-rgb-card: 255 255 255;
+  --ploty-rgb-elevated: 241 245 249;
+  --ploty-rgb-text-primary: 15 23 42;
+  --ploty-rgb-text-secondary: 51 65 85;
+  --ploty-rgb-text-muted: 71 85 105;
+  --ploty-rgb-text-inverse: 255 255 255;
+  --ploty-rgb-border: 148 163 184;
+  --ploty-rgb-primary: 91 94 242;
+  --ploty-rgb-accent: 246 101 84;
+  --ploty-rgb-gold: 217 119 6;
 }
 
 body {
   margin: 0;
-  background-color: var(--ploty-sage);
-  color: var(--ploty-charcoal);
+  background-color: rgb(var(--ploty-rgb-canvas));
+  color: rgb(var(--ploty-rgb-text-primary));
   font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
@@ -29,11 +48,11 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(49, 47, 48, 0.2);
+  background: rgb(var(--ploty-rgb-text-muted) / 0.3);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(49, 47, 48, 0.4);
+  background: rgb(var(--ploty-rgb-text-muted) / 0.55);
 }
 
 /* Clean Print / PDF Export Styles */

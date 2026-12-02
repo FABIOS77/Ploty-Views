@@ -5,6 +5,8 @@ import gamificationReducer, {
   clearAllRewardNotifications,
   setPreviewTheme,
   clearPreviewTheme,
+  setLeaderboardPeriod,
+  fetchLeaderboard,
   type GamificationState,
   type CatalogItem,
 } from './gamificationSlice';
@@ -13,6 +15,8 @@ describe('Gamification Redux Slice (gamificationSlice.ts)', () => {
   const initialTestState: GamificationState = {
     catalog: [],
     leaderboard: [],
+    leaderboardPeriod: 'all',
+    myStanding: null,
     equippedTheme: null,
     equippedMedal: null,
     equippedFrame: null,
@@ -96,5 +100,69 @@ describe('Gamification Redux Slice (gamificationSlice.ts)', () => {
 
     const clearedState = gamificationReducer(previewState, clearPreviewTheme());
     expect(clearedState.previewTheme).toBeNull();
+  });
+
+  it('sets leaderboard period via setLeaderboardPeriod', () => {
+    const state = gamificationReducer(
+      initialTestState,
+      setLeaderboardPeriod('weekly'),
+    );
+    expect(state.leaderboardPeriod).toBe('weekly');
+  });
+
+  it('hydrates structured { period, entries, myStanding } response on fetchLeaderboard.fulfilled', () => {
+    const state = gamificationReducer(initialTestState, {
+      type: fetchLeaderboard.fulfilled.type,
+      payload: {
+        period: 'weekly',
+        entries: [
+          {
+            userId: 'u-1',
+            id: 'u-1',
+            username: 'hero_top',
+            level: 5,
+            xp: 1200,
+            currentStreak: 7,
+            rank: 1,
+            league: 'DIAMOND',
+            isTopThree: true,
+          },
+        ],
+        myStanding: {
+          rank: 4,
+          league: 'GOLD',
+          xp: 650,
+          xpToNextRank: 120,
+          rivalUsername: 'rival_3',
+        },
+      },
+    });
+
+    expect(state.leaderboardPeriod).toBe('weekly');
+    expect(state.leaderboard).toHaveLength(1);
+    expect(state.leaderboard[0].league).toBe('DIAMOND');
+    expect(state.leaderboard[0].isTopThree).toBe(true);
+    expect(state.myStanding?.rank).toBe(4);
+    expect(state.myStanding?.rivalUsername).toBe('rival_3');
+  });
+
+  it('defensively supports legacy direct array response on fetchLeaderboard.fulfilled', () => {
+    const state = gamificationReducer(initialTestState, {
+      type: fetchLeaderboard.fulfilled.type,
+      payload: [
+        {
+          id: 'u-legacy',
+          username: 'legacy_user',
+          level: 2,
+          xp: 300,
+          currentStreak: 2,
+          rank: 1,
+        },
+      ],
+    });
+
+    expect(state.leaderboard).toHaveLength(1);
+    expect(state.leaderboard[0].username).toBe('legacy_user');
+    expect(state.myStanding).toBeNull();
   });
 });

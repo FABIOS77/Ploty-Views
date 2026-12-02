@@ -12,6 +12,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@iconify/react": "^6.0.4",
     "@reduxjs/toolkit": "^2.14.0",
     "axios": "^1.21.0",
     "canvas-confetti": "^1.9.4",

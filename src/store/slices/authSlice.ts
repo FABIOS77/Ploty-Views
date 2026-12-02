@@ -40,6 +40,10 @@ export interface UserProfile extends UserStats {
   progressPercent: number;
   xpForNextLevel?: number;
   xpCurrentLevel?: number;
+  restShields?: number;
+  zenSessionsCompleted?: number;
+  focusMinutesTotal?: number;
+  lastRestShieldUsedAt?: string | null;
   stats?: UserStats;
 }
 
@@ -51,10 +55,7 @@ export interface AuthState {
   error: string | null;
 }
 
-/**
- * 100% Pure normalization function (ZERO side effects — no localStorage calls).
- * Safely extracts gamification stats and cosmetic IDs whether placed at root or under `rawUser.stats`.
- */
+
 export const normalizeUserProfile = (rawUser: any): UserProfile | null => {
   if (!rawUser) return null;
   const stats = rawUser.stats || {};
@@ -122,6 +123,18 @@ export const normalizeUserProfile = (rawUser: any): UserProfile | null => {
     equippedMedal,
     equippedFrame,
     equippedTitle,
+    ...(rawUser.restShields !== undefined
+      ? { restShields: Number(rawUser.restShields) }
+      : {}),
+    ...(rawUser.zenSessionsCompleted !== undefined
+      ? { zenSessionsCompleted: Number(rawUser.zenSessionsCompleted) }
+      : {}),
+    ...(rawUser.focusMinutesTotal !== undefined
+      ? { focusMinutesTotal: Number(rawUser.focusMinutesTotal) }
+      : {}),
+    ...(rawUser.lastRestShieldUsedAt !== undefined
+      ? { lastRestShieldUsedAt: rawUser.lastRestShieldUsedAt }
+      : {}),
     stats: {
       xp,
       level,
@@ -266,6 +279,10 @@ export const authSlice = createSlice({
         equippedTheme?: GamificationCosmetic | null;
         equippedFrame?: GamificationCosmetic | null;
         equippedTitle?: GamificationCosmetic | null;
+        restShields?: number;
+        zenSessionsCompleted?: number;
+        focusMinutesTotal?: number;
+        lastRestShieldUsedAt?: string | null;
       }>,
     ) => {
       if (state.user) {
@@ -393,7 +410,6 @@ export const authSlice = createSlice({
       },
     );
 
-    // Reactive HUD update when equipping any of the 4 cosmetic slots
     builder.addMatcher(
       (action) => action.type === 'gamification/equipItem/fulfilled',
       (state, action: any) => {
@@ -436,6 +452,78 @@ export const authSlice = createSlice({
             ...state.user,
             equippedTitleId: item.id,
             equippedTitle: item,
+          });
+        }
+      },
+    );
+
+    // Reactive HUD update when counter progress triggers milestone or completion
+    builder.addMatcher(
+      (action) => action.type === 'activities/updateActivityProgress/fulfilled',
+      (state, action: any) => {
+        if (!state.user) return;
+        const updatedUser =
+          action.payload?.completedResult?.updatedUser ??
+          action.payload?.updatedUser;
+        if (updatedUser) {
+          state.user = normalizeUserProfile({
+            ...state.user,
+            ...updatedUser,
+          });
+          return;
+        }
+        const milestoneBonusXp = Number(
+          action.payload?.milestoneBonusXp ??
+            action.payload?.progress?.milestoneBonusXp ??
+            0,
+        );
+        if (milestoneBonusXp > 0) {
+          state.user = normalizeUserProfile({
+            ...state.user,
+            xp: state.user.xp + milestoneBonusXp,
+          });
+        }
+      },
+    );
+
+    // Reactive HUD update for Neuro rewards (Focus, Zen, Achievement Tree)
+    builder.addMatcher(
+      (action) =>
+        action.type === 'neuro/completeFocusSession/fulfilled' ||
+        action.type === 'neuro/completeZenSession/fulfilled' ||
+        action.type === 'neuro/claimAchievementNode/fulfilled',
+      (state, action: any) => {
+        if (!state.user) return;
+        const updatedUser = action.payload?.updatedUser;
+        if (updatedUser) {
+          state.user = normalizeUserProfile({
+            ...state.user,
+            ...updatedUser,
+          });
+        }
+      },
+    );
+
+    // Reactive HUD update when Rest Shield is activated
+    builder.addMatcher(
+      (action) => action.type === 'neuro/activateRestShield/fulfilled',
+      (state, action: any) => {
+        if (!state.user) return;
+        const updatedUser = action.payload?.updatedUser;
+        if (updatedUser) {
+          state.user = normalizeUserProfile({
+            ...state.user,
+            ...updatedUser,
+          });
+          return;
+        }
+        if (typeof action.payload?.remainingRestShields === 'number') {
+          state.user = normalizeUserProfile({
+            ...state.user,
+            restShields: action.payload.remainingRestShields,
+            ...(action.payload.lastRestShieldUsedAt !== undefined
+              ? { lastRestShieldUsedAt: action.payload.lastRestShieldUsedAt }
+              : {}),
           });
         }
       },

@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import type { ActivityItem } from './activity-selectors.fp';
 import {
   selectFilteredActivities,
+  selectIndependentActivitiesCount,
   groupActivitiesByType,
   groupActivitiesByStatus,
   sortActivitiesByPriority,
@@ -99,6 +100,45 @@ describe('Frontend Activity FP Selectors (activity-selectors.fp.ts)', () => {
       );
       // act-1 (assignee & creator), act-2 (creator), act-3 (assignee)
       expect(user1Tasks.length).toBe(3);
+    });
+
+    it('filters by scope (INDEPENDENT vs PROJECT) and category', () => {
+      const mixed: readonly ActivityItem[] = [
+        ...sampleActivities,
+        {
+          id: 'act-5',
+          title: 'Beber agua',
+          type: 'RECURRING',
+          status: 'PENDING',
+          priority: 'MEDIUM',
+          xpReward: 15,
+          coinReward: 5,
+          projectId: null,
+          creatorId: 'user-1',
+          trackingMode: 'COUNTER',
+          targetValue: 8,
+          currentValue: 3,
+          unit: 'vasos',
+          stepValue: 1,
+          category: 'Salud',
+        },
+      ];
+
+      const independent = selectFilteredActivities(mixed, {
+        scope: 'INDEPENDENT',
+      });
+      expect(independent.map((a) => a.id)).toEqual(['act-5']);
+
+      const projectOnly = selectFilteredActivities(mixed, { scope: 'PROJECT' });
+      expect(projectOnly.length).toBe(4);
+
+      const byCategory = selectFilteredActivities(mixed, { category: 'Salud' });
+      expect(byCategory.map((a) => a.id)).toEqual(['act-5']);
+
+      expect(selectIndependentActivitiesCount(mixed)).toBe(1);
+      const summary = computeActivitiesSummary(mixed);
+      expect(summary.independentCount).toBe(1);
+      expect(summary.projectCount).toBe(4);
     });
   });
 

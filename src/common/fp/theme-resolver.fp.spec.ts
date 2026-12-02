@@ -8,7 +8,27 @@ import {
   THEME_EMERALD_MATRIX,
   resolveThemeTokens,
   applyThemeToDocument,
+  computeRgbRelativeLuminance,
+  type ThemeTokens,
 } from './theme-resolver.fp';
+
+const RGB_CHANNEL_REGEX = /^\d{1,3} \d{1,3} \d{1,3}$/;
+
+const ALL_FIVE_THEMES: readonly ThemeTokens[] = [
+  THEME_TACTILE_BENTO,
+  THEME_INDIGO_OBSIDIAN,
+  THEME_CYBERPUNK_NEON,
+  THEME_SOLAR_GOLD,
+  THEME_EMERALD_MATRIX,
+];
+
+const computeContrastRatio = (rgbA: string, rgbB: string): number => {
+  const lumA = computeRgbRelativeLuminance(rgbA);
+  const lumB = computeRgbRelativeLuminance(rgbB);
+  const lighter = Math.max(lumA, lumB);
+  const darker = Math.min(lumA, lumB);
+  return (lighter + 0.05) / (darker + 0.05);
+};
 
 describe('Frontend Theme Resolver (theme-resolver.fp.ts)', () => {
   it('provides the official Level 0 Tactile Bento palette tokens', () => {
@@ -20,6 +40,7 @@ describe('Frontend Theme Resolver (theme-resolver.fp.ts)', () => {
     expect(LEVEL_0_PALETTE.canvas).toBe('#C5D4CA');
     expect(LEVEL_0_PALETTE.card).toBe('#FFFFFF');
     expect(LEVEL_0_PALETTE.themeCode).toBe('THEME_DEFAULT');
+    expect(LEVEL_0_PALETTE.mode).toBe('light');
   });
 
   it('resolves default Level 0 palette if equippedTheme is null or empty', () => {
@@ -97,18 +118,150 @@ describe('Frontend Theme Resolver (theme-resolver.fp.ts)', () => {
     expect(resolved.backgroundColor).toBe('#0A0015');
     expect(resolved.accentColor).toBe('#FF0055');
     expect(resolved.glowEffect).toBe(true);
+    expect(resolved.mode).toBe('dark');
+    expect(resolved.rgbCanvas).toBe('10 0 21');
+    expect(resolved.rgbPrimary).toBe('170 0 255');
   });
 
-  it('safely applies tokens to document root without throwing errors', () => {
+  it('provides valid RGB channel strings ("r g b") for all 11 semantic channels across all 5 themes', () => {
+    const rgbFields: (keyof ThemeTokens)[] = [
+      'rgbCanvas',
+      'rgbCard',
+      'rgbElevated',
+      'rgbTextPrimary',
+      'rgbTextSecondary',
+      'rgbTextMuted',
+      'rgbTextInverse',
+      'rgbBorder',
+      'rgbPrimary',
+      'rgbAccent',
+      'rgbGold',
+    ];
+
+    for (const theme of ALL_FIVE_THEMES) {
+      for (const field of rgbFields) {
+        const value = theme[field] as string;
+        expect(value, `${theme.themeCode}.${field}`).toMatch(RGB_CHANNEL_REGEX);
+        const channels = value.split(' ').map(Number);
+        for (const c of channels) {
+          expect(c).toBeGreaterThanOrEqual(0);
+          expect(c).toBeLessThanOrEqual(255);
+        }
+      }
+    }
+  });
+
+  it('enforces WCAG AA luminance and contrast across the light theme and all 4 dark themes', () => {
+    // Light theme: dark primary text (low luminance) on light card
+    expect(THEME_TACTILE_BENTO.mode).toBe('light');
+    expect(computeRgbRelativeLuminance(THEME_TACTILE_BENTO.rgbTextPrimary)).toBeLessThan(0.1);
+    expect(
+      computeContrastRatio(THEME_TACTILE_BENTO.rgbTextPrimary, THEME_TACTILE_BENTO.rgbCard),
+    ).toBeGreaterThanOrEqual(4.5);
+    expect(
+      computeContrastRatio(THEME_TACTILE_BENTO.rgbTextSecondary, THEME_TACTILE_BENTO.rgbCard),
+    ).toBeGreaterThanOrEqual(4.5);
+    expect(
+      computeContrastRatio(THEME_TACTILE_BENTO.rgbTextPrimary, THEME_TACTILE_BENTO.rgbElevated),
+    ).toBeGreaterThanOrEqual(4.5);
+
+    // All 4 dark themes: light primary text (high luminance) on dark card & elevated surfaces
+    const darkThemes = [
+      THEME_INDIGO_OBSIDIAN,
+      THEME_CYBERPUNK_NEON,
+      THEME_SOLAR_GOLD,
+      THEME_EMERALD_MATRIX,
+    ];
+
+    for (const theme of darkThemes) {
+      expect(theme.mode, theme.themeCode).toBe('dark');
+      expect(
+        computeRgbRelativeLuminance(theme.rgbTextPrimary),
+        `${theme.themeCode} primary text luminance`,
+      ).toBeGreaterThan(0.7);
+      expect(
+        computeRgbRelativeLuminance(theme.rgbCard),
+        `${theme.themeCode} card luminance`,
+      ).toBeLessThan(0.1);
+      expect(
+        computeContrastRatio(theme.rgbTextPrimary, theme.rgbCard),
+        `${theme.themeCode} primary text vs card`,
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(
+        computeContrastRatio(theme.rgbTextSecondary, theme.rgbCard),
+        `${theme.themeCode} secondary text vs card`,
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(
+        computeContrastRatio(theme.rgbTextMuted, theme.rgbCard),
+        `${theme.themeCode} muted text vs card`,
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(
+        computeContrastRatio(theme.rgbTextPrimary, theme.rgbElevated),
+        `${theme.themeCode} primary text vs elevated`,
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(
+        computeContrastRatio(theme.rgbTextInverse, theme.rgbPrimary),
+        `${theme.themeCode} inverse text vs primary CTA`,
+      ).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('safely applies legacy hex variables, semantic --ploty-rgb-* channels, and data-theme-mode to document root', () => {
     expect(() => applyThemeToDocument(LEVEL_0_PALETTE)).not.toThrow();
     expect(document.documentElement.style.getPropertyValue('--ploty-white')).toBe('#FFFFFF');
     expect(document.documentElement.style.getPropertyValue('--ploty-sage')).toBe('#C5D4CA');
     expect(document.documentElement.style.getPropertyValue('--ploty-primary')).toBe('#7477FF');
+    expect(document.documentElement.style.getPropertyValue('--ploty-rgb-canvas')).toBe(
+      '197 212 202',
+    );
+    expect(document.documentElement.style.getPropertyValue('--ploty-rgb-card')).toBe(
+      '255 255 255',
+    );
+    expect(document.documentElement.style.getPropertyValue('--ploty-rgb-text-primary')).toBe(
+      '15 23 42',
+    );
+    expect(document.documentElement.getAttribute('data-theme-mode')).toBe('light');
+    expect(document.documentElement.style.colorScheme).toBe('light');
 
     // Test switching to Indigo Deep
     expect(() => applyThemeToDocument(THEME_INDIGO_OBSIDIAN)).not.toThrow();
     expect(document.documentElement.style.getPropertyValue('--ploty-canvas')).toBe('#0F172A');
     expect(document.documentElement.style.getPropertyValue('--ploty-card')).toBe('#1E293B');
     expect(document.documentElement.style.getPropertyValue('--ploty-primary')).toBe('#6366F1');
+    expect(document.documentElement.style.getPropertyValue('--ploty-rgb-canvas')).toBe(
+      '15 23 42',
+    );
+    expect(document.documentElement.style.getPropertyValue('--ploty-rgb-card')).toBe(
+      '30 41 59',
+    );
+    expect(document.documentElement.style.getPropertyValue('--ploty-rgb-elevated')).toBe(
+      '40 53 72',
+    );
+    expect(document.documentElement.style.getPropertyValue('--ploty-rgb-text-primary')).toBe(
+      '248 250 252',
+    );
+    expect(document.documentElement.style.getPropertyValue('--ploty-rgb-text-secondary')).toBe(
+      '203 213 225',
+    );
+    expect(document.documentElement.style.getPropertyValue('--ploty-rgb-text-muted')).toBe(
+      '148 163 184',
+    );
+    expect(document.documentElement.style.getPropertyValue('--ploty-rgb-text-inverse')).toBe(
+      '15 23 42',
+    );
+    expect(document.documentElement.style.getPropertyValue('--ploty-rgb-border')).toBe(
+      '51 65 85',
+    );
+    expect(document.documentElement.style.getPropertyValue('--ploty-rgb-primary')).toBe(
+      '129 140 248',
+    );
+    expect(document.documentElement.style.getPropertyValue('--ploty-rgb-accent')).toBe(
+      '244 63 94',
+    );
+    expect(document.documentElement.style.getPropertyValue('--ploty-rgb-gold')).toBe(
+      '245 158 11',
+    );
+    expect(document.documentElement.getAttribute('data-theme-mode')).toBe('dark');
+    expect(document.documentElement.style.colorScheme).toBe('dark');
   });
 });

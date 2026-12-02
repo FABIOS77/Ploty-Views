@@ -1,8 +1,10 @@
 /**
  * Pure Functional Theme Resolver for Ploty-Views
  * Manages 5 contrasting dynamic themes (2 free base themes + 3 unlockable themes),
- * live previewing, and runtime CSS variable injection.
+ * WCAG AA semantic RGB channel tokens, live previewing, and runtime CSS variable injection.
  */
+
+export type ThemeMode = 'light' | 'dark';
 
 export interface ThemeTokens {
   readonly white: string;
@@ -25,11 +27,54 @@ export interface ThemeTokens {
   readonly confettiColors: readonly string[];
   readonly themeCode: string;
   readonly name: string;
+
+  // Semantic WCAG AA RGB channels ("r g b" without commas)
+  readonly mode: ThemeMode;
+  readonly rgbCanvas: string;
+  readonly rgbCard: string;
+  readonly rgbElevated: string;
+  readonly rgbTextPrimary: string;
+  readonly rgbTextSecondary: string;
+  readonly rgbTextMuted: string;
+  readonly rgbTextInverse: string;
+  readonly rgbBorder: string;
+  readonly rgbPrimary: string;
+  readonly rgbAccent: string;
+  readonly rgbGold: string;
 }
 
 /**
+ * Pure helper to convert a 6-digit hex color into space-separated RGB channels ("r g b").
+ */
+export const hexToRgbChannels = (
+  hex: string | undefined | null,
+  fallback: string,
+): string => {
+  if (!hex || typeof hex !== 'string') return fallback;
+  const normalized = hex.trim().replace(/^#/, '');
+  if (!/^[0-9a-fA-F]{6}$/.test(normalized)) return fallback;
+  const r = parseInt(normalized.slice(0, 2), 16);
+  const g = parseInt(normalized.slice(2, 4), 16);
+  const b = parseInt(normalized.slice(4, 6), 16);
+  return `${r} ${g} ${b}`;
+};
+
+/**
+ * Pure helper to calculate relative luminance (0 = black, 1 = white) from an "r g b" string.
+ */
+export const computeRgbRelativeLuminance = (rgbChannels: string): number => {
+  const parts = rgbChannels.trim().split(/\s+/).map(Number);
+  if (parts.length !== 3 || parts.some((v) => Number.isNaN(v))) return 0;
+  const [r, g, b] = parts.map((channel) => {
+    const s = Math.max(0, Math.min(255, channel)) / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+
+/**
  * Free Theme 1 (Base Level 0): Tactile Bento Sage
- * Light sage canvas, pure white tactile cards, crisp charcoal typography and periwinkle accents.
+ * Light sage canvas, pure white tactile cards, crisp dark slate typography and periwinkle accents.
  */
 export const THEME_TACTILE_BENTO: Readonly<ThemeTokens> = Object.freeze({
   white: '#FFFFFF',
@@ -45,13 +90,26 @@ export const THEME_TACTILE_BENTO: Readonly<ThemeTokens> = Object.freeze({
   backgroundColor: '#C5D4CA',
   accentColor: '#F66554',
   goldColor: '#F9CD61',
-  textColor: '#312F30',
+  textColor: '#0F172A',
   textDarkColor: '#FFFFFF',
   shadow: '4px 4px 0px 0px #312F30',
   glowEffect: false,
   confettiColors: Object.freeze(['#7477FF', '#F66554', '#F9CD61', '#C5D4CA', '#FFFFFF']),
   themeCode: 'THEME_DEFAULT',
   name: 'Ploty Tactile Bento (Nivel 0)',
+
+  mode: 'light',
+  rgbCanvas: '197 212 202',
+  rgbCard: '255 255 255',
+  rgbElevated: '241 245 249',
+  rgbTextPrimary: '15 23 42',
+  rgbTextSecondary: '51 65 85',
+  rgbTextMuted: '71 85 105',
+  rgbTextInverse: '255 255 255',
+  rgbBorder: '148 163 184',
+  rgbPrimary: '91 94 242',
+  rgbAccent: '246 101 84',
+  rgbGold: '217 119 6',
 });
 
 /**
@@ -79,6 +137,19 @@ export const THEME_INDIGO_OBSIDIAN: Readonly<ThemeTokens> = Object.freeze({
   confettiColors: Object.freeze(['#6366F1', '#818CF8', '#F59E0B', '#38BDF8', '#FFFFFF']),
   themeCode: 'THEME_DEFAULT_PLOTY',
   name: 'Ploty Indigo Core',
+
+  mode: 'dark',
+  rgbCanvas: '15 23 42',
+  rgbCard: '30 41 59',
+  rgbElevated: '40 53 72',
+  rgbTextPrimary: '248 250 252',
+  rgbTextSecondary: '203 213 225',
+  rgbTextMuted: '148 163 184',
+  rgbTextInverse: '15 23 42',
+  rgbBorder: '51 65 85',
+  rgbPrimary: '129 140 248',
+  rgbAccent: '244 63 94',
+  rgbGold: '245 158 11',
 });
 
 /**
@@ -105,6 +176,19 @@ export const THEME_CYBERPUNK_NEON: Readonly<ThemeTokens> = Object.freeze({
   confettiColors: Object.freeze(['#00F0FF', '#FF007F', '#FCEE09', '#7928CA', '#FFFFFF']),
   themeCode: 'THEME_CYBERPUNK_NEON',
   name: 'Cyberpunk Neon Overdrive',
+
+  mode: 'dark',
+  rgbCanvas: '9 10 16',
+  rgbCard: '18 21 38',
+  rgbElevated: '29 34 61',
+  rgbTextPrimary: '226 232 240',
+  rgbTextSecondary: '184 197 219',
+  rgbTextMuted: '142 157 184',
+  rgbTextInverse: '9 10 16',
+  rgbBorder: '43 51 89',
+  rgbPrimary: '0 240 255',
+  rgbAccent: '255 0 127',
+  rgbGold: '252 238 9',
 });
 
 /**
@@ -131,6 +215,19 @@ export const THEME_SOLAR_GOLD: Readonly<ThemeTokens> = Object.freeze({
   confettiColors: Object.freeze(['#F59E0B', '#EF4444', '#FDE047', '#D97706', '#FFFFFF']),
   themeCode: 'THEME_SOLAR_GOLD',
   name: 'Solar Flare Executive',
+
+  mode: 'dark',
+  rgbCanvas: '24 21 18',
+  rgbCard: '36 31 26',
+  rgbElevated: '51 44 36',
+  rgbTextPrimary: '254 243 199',
+  rgbTextSecondary: '229 211 179',
+  rgbTextMuted: '184 163 130',
+  rgbTextInverse: '24 21 18',
+  rgbBorder: '74 63 50',
+  rgbPrimary: '245 158 11',
+  rgbAccent: '239 68 68',
+  rgbGold: '253 224 71',
 });
 
 /**
@@ -157,6 +254,19 @@ export const THEME_EMERALD_MATRIX: Readonly<ThemeTokens> = Object.freeze({
   confettiColors: Object.freeze(['#10B981', '#34D399', '#A7F3D0', '#059669', '#FFFFFF']),
   themeCode: 'THEME_EMERALD_MATRIX',
   name: 'Emerald Matrix Hacker',
+
+  mode: 'dark',
+  rgbCanvas: '6 20 14',
+  rgbCard: '13 38 27',
+  rgbElevated: '20 56 40',
+  rgbTextPrimary: '209 250 229',
+  rgbTextSecondary: '167 243 208',
+  rgbTextMuted: '110 231 183',
+  rgbTextInverse: '3 10 7',
+  rgbBorder: '30 77 56',
+  rgbPrimary: '16 185 129',
+  rgbAccent: '52 211 153',
+  rgbGold: '167 243 208',
 });
 
 export const THEME_DEFAULT = THEME_TACTILE_BENTO;
@@ -205,29 +315,40 @@ export const resolveThemeTokens = (
   }
 
   const meta = equippedTheme.metadata || {};
+  const rgbCanvas = hexToRgbChannels(meta.backgroundColor, LEVEL_0_PALETTE.rgbCanvas);
+  const isDarkCanvas = computeRgbRelativeLuminance(rgbCanvas) < 0.25;
+  const basePalette = isDarkCanvas ? THEME_INDIGO_OBSIDIAN : LEVEL_0_PALETTE;
 
   return Object.freeze({
-    ...LEVEL_0_PALETTE,
-    primaryColor: meta.primaryColor || LEVEL_0_PALETTE.primaryColor,
-    backgroundColor: meta.backgroundColor || LEVEL_0_PALETTE.backgroundColor,
-    accentColor: meta.accentColor || LEVEL_0_PALETTE.accentColor,
-    goldColor: meta.goldColor || LEVEL_0_PALETTE.goldColor,
-    canvas: meta.backgroundColor || LEVEL_0_PALETTE.canvas,
-    card: meta.cardColor || LEVEL_0_PALETTE.card,
-    dark: meta.darkColor || LEVEL_0_PALETTE.dark,
-    shadow: meta.shadow || LEVEL_0_PALETTE.shadow,
+    ...basePalette,
+    primaryColor: meta.primaryColor || basePalette.primaryColor,
+    backgroundColor: meta.backgroundColor || basePalette.backgroundColor,
+    accentColor: meta.accentColor || basePalette.accentColor,
+    goldColor: meta.goldColor || basePalette.goldColor,
+    canvas: meta.backgroundColor || basePalette.canvas,
+    card: meta.cardColor || basePalette.card,
+    dark: meta.darkColor || basePalette.dark,
+    shadow: meta.shadow || basePalette.shadow,
     glowEffect: Boolean(meta.glowEffect),
     themeCode: equippedTheme.code,
     name: equippedTheme.code,
+    mode: isDarkCanvas ? 'dark' : 'light',
+    rgbCanvas,
+    rgbCard: hexToRgbChannels(meta.cardColor, basePalette.rgbCard),
+    rgbPrimary: hexToRgbChannels(meta.primaryColor, basePalette.rgbPrimary),
+    rgbAccent: hexToRgbChannels(meta.accentColor, basePalette.rgbAccent),
+    rgbGold: hexToRgbChannels(meta.goldColor, basePalette.rgbGold),
   });
 };
 
 /**
- * Helper to apply tokens to HTML root element
+ * Helper to apply tokens (hex legacy + semantic RGB channels + theme mode) to HTML root element
  */
 export const applyThemeToDocument = (tokens: ThemeTokens) => {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
+
+  // Legacy hex variables (kept for full backwards compatibility with charts & reports)
   root.style.setProperty('--ploty-white', tokens.white);
   root.style.setProperty('--ploty-charcoal', tokens.charcoal);
   root.style.setProperty('--ploty-periwinkle', tokens.primaryColor);
@@ -241,4 +362,21 @@ export const applyThemeToDocument = (tokens: ThemeTokens) => {
   root.style.setProperty('--ploty-accent', tokens.accentColor);
   root.style.setProperty('--ploty-text', tokens.textColor);
   root.style.setProperty('--ploty-shadow', tokens.shadow);
+
+  // Semantic WCAG AA RGB channels
+  root.style.setProperty('--ploty-rgb-canvas', tokens.rgbCanvas);
+  root.style.setProperty('--ploty-rgb-card', tokens.rgbCard);
+  root.style.setProperty('--ploty-rgb-elevated', tokens.rgbElevated);
+  root.style.setProperty('--ploty-rgb-text-primary', tokens.rgbTextPrimary);
+  root.style.setProperty('--ploty-rgb-text-secondary', tokens.rgbTextSecondary);
+  root.style.setProperty('--ploty-rgb-text-muted', tokens.rgbTextMuted);
+  root.style.setProperty('--ploty-rgb-text-inverse', tokens.rgbTextInverse);
+  root.style.setProperty('--ploty-rgb-border', tokens.rgbBorder);
+  root.style.setProperty('--ploty-rgb-primary', tokens.rgbPrimary);
+  root.style.setProperty('--ploty-rgb-accent', tokens.rgbAccent);
+  root.style.setProperty('--ploty-rgb-gold', tokens.rgbGold);
+
+  // Document theme mode & native browser form control color scheme
+  root.setAttribute('data-theme-mode', tokens.mode);
+  root.style.colorScheme = tokens.mode;
 };

@@ -10,6 +10,7 @@ import {
   X,
   Palette,
   AlertCircle,
+  ArrowRight,
 } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import {
@@ -21,19 +22,18 @@ import { BentoSpringCard } from '../../common/motion/BentoSpringCard';
 import { StaggerContainer, StaggerItem } from '../../common/motion/StaggerList';
 import { springConfig } from '../../common/motion/motion-skills';
 import { isErr, validateProjectForm, type FieldErrors } from '../../common/fp';
+import { PlotyIcon, PROJECT_ICON_OPTIONS } from '../../components/PlotyIcon';
 import { ProjectDetailModal } from './ProjectDetailModal';
 
 const COLOR_PRESETS = [
   '#7477FF', // Periwinkle
   '#F66554', // Coral
-  '#F9CD61', // Gold
-  '#312F30', // Charcoal
+  '#F59E0B', // Amber Gold
   '#3B82F6', // Blue
   '#10B981', // Emerald
   '#EC4899', // Pink
+  '#6366F1', // Indigo
 ];
-
-const ICON_PRESETS = ['🚀', '🎯', '⚡', '🔥', '💡', '💎', '🛡️', '📦'];
 
 export const ProjectsPage: React.FC = () => {
   const dispatch = useAppDispatch();
@@ -45,7 +45,7 @@ export const ProjectsPage: React.FC = () => {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [colorHex, setColorHex] = useState(COLOR_PRESETS[0]);
-  const [icon, setIcon] = useState(ICON_PRESETS[0]);
+  const [icon, setIcon] = useState(PROJECT_ICON_OPTIONS[0].value);
   const [isTeamProject, setIsTeamProject] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
@@ -76,28 +76,29 @@ export const ProjectsPage: React.FC = () => {
       setName('');
       setDescription('');
       setIsTeamProject(false);
+      setIcon(PROJECT_ICON_OPTIONS[0].value);
       setIsCreateOpen(false);
     }
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 text-theme-text">
       {/* Header Bento Card */}
       <motion.div
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={springConfig.tactile}
-        className="bg-ploty-charcoal text-ploty-white p-6 sm:p-8 rounded-3xl shadow-tactile flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+        className="bg-theme-card text-theme-text border-2 border-theme-border p-6 sm:p-8 rounded-3xl shadow-tactile flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
       >
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-2xl bg-ploty-periwinkle/20 border border-ploty-periwinkle/40 text-ploty-periwinkle text-xs font-black uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-2xl bg-theme-primary/15 border border-theme-primary/40 text-theme-primary text-xs font-black uppercase tracking-wider">
             <FolderKanban className="w-3.5 h-3.5" />
             <span>Módulo de Proyectos</span>
           </div>
-          <h2 className="text-2xl sm:text-3xl font-black tracking-tight">
+          <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-theme-text">
             Proyectos Colaborativos & Individuales
           </h2>
-          <p className="text-sm text-ploty-sage/80">
+          <p className="text-sm text-theme-text-secondary">
             Organiza tus metas personales o grupales, asigna roles de equipo y monitoriza el progreso real incluyendo hábitos recurrentes.
           </p>
         </div>
@@ -109,7 +110,7 @@ export const ProjectsPage: React.FC = () => {
             setFieldErrors({});
             setIsCreateOpen(true);
           }}
-          className="flex items-center gap-2 px-5 py-3 rounded-2xl bg-ploty-periwinkle hover:bg-ploty-periwinkle/90 text-ploty-white font-black text-sm shadow-tactile-sm transition-all flex-shrink-0 cursor-pointer"
+          className="flex items-center gap-2 px-5 py-3 rounded-2xl bg-theme-primary hover:opacity-95 text-theme-text-inverse font-black text-sm shadow-tactile-sm transition-all flex-shrink-0 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>Nuevo Proyecto</span>
@@ -118,8 +119,8 @@ export const ProjectsPage: React.FC = () => {
 
       {/* Backend Error Banner */}
       {error && (
-        <div className="p-4 rounded-2xl bg-ploty-coral/15 border-2 border-ploty-coral/40 text-ploty-coral flex items-center gap-2.5 text-xs font-black">
-          <AlertCircle className="w-4 h-4 shrink-0" />
+        <div className="p-4 rounded-2xl bg-theme-accent/15 border-2 border-theme-accent/50 text-theme-text flex items-center gap-2.5 text-xs font-black">
+          <AlertCircle className="w-4 h-4 text-theme-accent shrink-0" />
           <span>{error}</span>
         </div>
       )}
@@ -127,20 +128,22 @@ export const ProjectsPage: React.FC = () => {
       {/* Projects Grid */}
       {loading && projects.length === 0 ? (
         <div className="flex justify-center p-12">
-          <div className="animate-spin rounded-full h-8 w-8 border-3 border-ploty-periwinkle border-t-transparent" />
+          <div className="animate-spin rounded-full h-8 w-8 border-3 border-theme-primary border-t-transparent" />
         </div>
       ) : projects.length === 0 ? (
-        <div className="bg-ploty-white text-ploty-charcoal p-12 rounded-3xl shadow-tactile text-center space-y-4">
-          <div className="w-16 h-16 rounded-3xl bg-ploty-sage/30 flex items-center justify-center mx-auto text-3xl">
-            🚀
+        <div className="bg-theme-card text-theme-text border-2 border-theme-border p-12 rounded-3xl shadow-tactile text-center space-y-4">
+          <div className="w-16 h-16 rounded-3xl bg-theme-primary/15 border-2 border-theme-primary/30 text-theme-primary flex items-center justify-center mx-auto">
+            <PlotyIcon name="solar:rocket-2-bold-duotone" size={32} />
           </div>
-          <h3 className="text-lg font-black">Aún no tienes proyectos creados</h3>
-          <p className="text-xs text-ploty-charcoal/70 max-w-md mx-auto">
+          <h3 className="text-lg font-black text-theme-text">
+            Aún no tienes proyectos creados
+          </h3>
+          <p className="text-xs text-theme-text-secondary max-w-md mx-auto">
             Crea tu primer proyecto para agrupar actividades, invitar colaboradores y seguir tu progreso.
           </p>
           <button
             onClick={() => setIsCreateOpen(true)}
-            className="px-4 py-2.5 rounded-2xl bg-ploty-periwinkle text-ploty-white text-xs font-black shadow-sm cursor-pointer"
+            className="px-4 py-2.5 rounded-2xl bg-theme-primary text-theme-text-inverse text-xs font-black shadow-sm cursor-pointer"
           >
             Crear Primer Proyecto
           </button>
@@ -158,31 +161,37 @@ export const ProjectsPage: React.FC = () => {
               <StaggerItem key={project.id}>
                 <BentoSpringCard
                   onClick={() => dispatch(setSelectedProject(project))}
-                  className="bg-ploty-white text-ploty-charcoal p-6 rounded-3xl shadow-tactile border-2 border-ploty-charcoal/10 hover:border-ploty-periwinkle flex flex-col justify-between h-full group cursor-pointer"
+                  className="bg-theme-card text-theme-text p-6 rounded-3xl shadow-tactile border-2 border-theme-border hover:border-theme-primary flex flex-col justify-between h-full group cursor-pointer transition-colors"
                 >
                   <div className="space-y-4">
-                    {/* Card Header with Color Accent & Icon */}
+                    {/* Card Header with Color Accent & Vector Icon */}
                     <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
                         <div
-                          className="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shadow-sm border border-ploty-charcoal/10 shrink-0"
-                          style={{ backgroundColor: `${project.colorHex}25` }}
+                          className="w-12 h-12 rounded-2xl flex items-center justify-center shadow-sm border border-theme-border shrink-0"
+                          style={{
+                            backgroundColor: `${project.colorHex || '#7477FF'}25`,
+                            color: project.colorHex || '#7477FF',
+                          }}
                         >
-                          {project.icon || '🚀'}
+                          <PlotyIcon
+                            name={project.icon || 'solar:rocket-2-bold-duotone'}
+                            size={26}
+                          />
                         </div>
-                        <div>
-                          <h4 className="font-black text-base group-hover:text-ploty-periwinkle transition-colors line-clamp-1">
+                        <div className="min-w-0">
+                          <h4 className="font-black text-base text-theme-text group-hover:text-theme-primary transition-colors line-clamp-1">
                             {project.name}
                           </h4>
                           <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-                            <span className="text-[11px] font-bold text-ploty-charcoal/60 uppercase tracking-wider">
+                            <span className="text-[11px] font-bold text-theme-text-muted uppercase tracking-wider">
                               {totalActivities} Actividades
                             </span>
                             <span
                               className={`inline-flex items-center gap-1 text-[10px] font-black uppercase px-2 py-0.5 rounded-lg ${
                                 project.isTeamProject
-                                  ? 'bg-ploty-periwinkle/15 text-ploty-periwinkle'
-                                  : 'bg-ploty-sage/40 text-ploty-charcoal/70'
+                                  ? 'bg-theme-primary/15 text-theme-primary border border-theme-primary/30'
+                                  : 'bg-theme-elevated text-theme-text-secondary border border-theme-border'
                               }`}
                             >
                               {project.isTeamProject ? (
@@ -200,26 +209,26 @@ export const ProjectsPage: React.FC = () => {
                       </div>
 
                       <div
-                        className="w-3.5 h-3.5 rounded-full border border-ploty-charcoal/20 shrink-0"
+                        className="w-3.5 h-3.5 rounded-full border border-theme-border shrink-0"
                         style={{ backgroundColor: project.colorHex }}
                         title="Color del proyecto"
                       />
                     </div>
 
-                    <p className="text-xs text-ploty-charcoal/70 line-clamp-2 leading-relaxed min-h-[36px]">
+                    <p className="text-xs text-theme-text-secondary line-clamp-2 leading-relaxed min-h-[36px]">
                       {project.description || 'Sin descripción detallada.'}
                     </p>
 
                     {/* Progress Bar */}
                     <div className="space-y-1.5 pt-2">
                       <div className="flex justify-between items-center text-[11px] font-black">
-                        <span className="flex items-center gap-1 text-ploty-charcoal/70">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-ploty-coral" />
+                        <span className="flex items-center gap-1 text-theme-text-secondary">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-theme-accent" />
                           Progreso ({summary?.completed ?? 0}/{totalActivities})
                         </span>
-                        <span className="text-ploty-periwinkle">{progress}%</span>
+                        <span className="text-theme-primary">{progress}%</span>
                       </div>
-                      <div className="w-full h-2 rounded-full bg-ploty-sage/40 overflow-hidden">
+                      <div className="w-full h-2 rounded-full bg-theme-elevated border border-theme-border/40 overflow-hidden">
                         <motion.div
                           className="h-full rounded-full"
                           style={{ backgroundColor: project.colorHex || '#7477FF' }}
@@ -232,7 +241,7 @@ export const ProjectsPage: React.FC = () => {
                   </div>
 
                   {/* Card Footer: Members Avatars */}
-                  <div className="mt-5 pt-4 border-t border-ploty-charcoal/10 flex items-center justify-between">
+                  <div className="mt-5 pt-4 border-t border-theme-border flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <div className="flex items-center -space-x-2">
                         {project.members && project.members.length > 0 ? (
@@ -247,7 +256,7 @@ export const ProjectsPage: React.FC = () => {
                             return (
                               <div
                                 key={member.id}
-                                className="w-7 h-7 rounded-full border-2 border-ploty-white bg-ploty-periwinkle/30 flex items-center justify-center text-[10px] font-black text-ploty-charcoal overflow-hidden shadow-sm"
+                                className="w-7 h-7 rounded-full border-2 border-theme-card bg-theme-primary/20 flex items-center justify-center text-[10px] font-black text-theme-text overflow-hidden shadow-sm"
                                 title={username}
                               >
                                 {avatarUrl ? (
@@ -263,18 +272,19 @@ export const ProjectsPage: React.FC = () => {
                             );
                           })
                         ) : (
-                          <div className="w-7 h-7 rounded-full border-2 border-ploty-white bg-ploty-sage/40 flex items-center justify-center text-xs">
-                            <Users className="w-3.5 h-3.5 text-ploty-charcoal/60" />
+                          <div className="w-7 h-7 rounded-full border-2 border-theme-card bg-theme-elevated flex items-center justify-center text-xs">
+                            <Users className="w-3.5 h-3.5 text-theme-text-muted" />
                           </div>
                         )}
                       </div>
-                      <span className="text-[11px] font-bold text-ploty-charcoal/60">
+                      <span className="text-[11px] font-bold text-theme-text-muted">
                         {memberCount} {memberCount === 1 ? 'miembro' : 'miembros'}
                       </span>
                     </div>
 
-                    <span className="text-[11px] font-black text-ploty-periwinkle group-hover:underline flex items-center gap-1">
-                      Ver Detalles &rarr;
+                    <span className="text-[11px] font-black text-theme-primary group-hover:underline flex items-center gap-1">
+                      <span>Ver Detalles</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
                     </span>
                   </div>
                 </BentoSpringCard>
@@ -287,24 +297,27 @@ export const ProjectsPage: React.FC = () => {
       {/* New Project Modal */}
       <AnimatePresence>
         {isCreateOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ploty-charcoal/60 backdrop-blur-sm">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
               transition={springConfig.tactile}
-              className="bg-ploty-white text-ploty-charcoal w-full max-w-lg rounded-3xl shadow-tactile p-6 sm:p-8 space-y-6 max-h-[90vh] overflow-y-auto"
+              className="bg-theme-card text-theme-text border-2 border-theme-border w-full max-w-lg rounded-3xl shadow-tactile p-6 sm:p-8 space-y-6 max-h-[90vh] overflow-y-auto"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="w-9 h-9 rounded-2xl bg-ploty-periwinkle/20 text-ploty-periwinkle flex items-center justify-center">
+                  <div className="w-9 h-9 rounded-2xl bg-theme-primary/15 text-theme-primary border border-theme-primary/30 flex items-center justify-center">
                     <Sparkles className="w-5 h-5" />
                   </div>
-                  <h3 className="text-xl font-black">Crear Nuevo Proyecto</h3>
+                  <h3 className="text-xl font-black text-theme-text">
+                    Crear Nuevo Proyecto
+                  </h3>
                 </div>
                 <button
                   onClick={() => setIsCreateOpen(false)}
-                  className="p-1.5 rounded-xl hover:bg-ploty-sage/30 text-ploty-charcoal/60 cursor-pointer"
+                  aria-label="Cerrar modal"
+                  className="p-1.5 rounded-xl bg-theme-elevated hover:bg-theme-elevated/80 text-theme-text-secondary cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -312,7 +325,7 @@ export const ProjectsPage: React.FC = () => {
 
               <form onSubmit={handleCreateSubmit} noValidate className="space-y-4">
                 <div>
-                  <label className="block text-xs font-black uppercase tracking-wider text-ploty-charcoal mb-1">
+                  <label className="block text-xs font-black uppercase tracking-wider text-theme-text mb-1">
                     Nombre del Proyecto *
                   </label>
                   <input
@@ -323,21 +336,21 @@ export const ProjectsPage: React.FC = () => {
                       if (fieldErrors.name) setFieldErrors({ ...fieldErrors, name: '' });
                     }}
                     placeholder="ej. Lanzamiento Ploty v2"
-                    className={`w-full px-4 py-2.5 rounded-2xl bg-ploty-sage/20 border-2 focus:outline-none text-sm font-medium ${
+                    className={`w-full px-4 py-2.5 rounded-2xl bg-theme-elevated text-theme-text placeholder:text-theme-text-muted border-2 focus:outline-none text-sm font-medium ${
                       fieldErrors.name
-                        ? 'border-ploty-coral'
-                        : 'border-ploty-charcoal/10 focus:border-ploty-periwinkle'
+                        ? 'border-theme-accent'
+                        : 'border-theme-border focus:border-theme-primary'
                     }`}
                   />
                   {fieldErrors.name && (
-                    <p className="mt-1 text-[11px] font-bold text-ploty-coral">
+                    <p className="mt-1 text-[11px] font-bold text-theme-accent">
                       {fieldErrors.name}
                     </p>
                   )}
                 </div>
 
                 <div>
-                  <label className="block text-xs font-black uppercase tracking-wider text-ploty-charcoal mb-1">
+                  <label className="block text-xs font-black uppercase tracking-wider text-theme-text mb-1">
                     Descripción (Opcional, máx. 500 caracteres)
                   </label>
                   <textarea
@@ -349,14 +362,14 @@ export const ProjectsPage: React.FC = () => {
                         setFieldErrors({ ...fieldErrors, description: '' });
                     }}
                     placeholder="Objetivos, hitos y alcance del proyecto..."
-                    className={`w-full px-4 py-2.5 rounded-2xl bg-ploty-sage/20 border-2 focus:outline-none text-xs font-medium resize-none ${
+                    className={`w-full px-4 py-2.5 rounded-2xl bg-theme-elevated text-theme-text placeholder:text-theme-text-muted border-2 focus:outline-none text-xs font-medium resize-none ${
                       fieldErrors.description
-                        ? 'border-ploty-coral'
-                        : 'border-ploty-charcoal/10 focus:border-ploty-periwinkle'
+                        ? 'border-theme-accent'
+                        : 'border-theme-border focus:border-theme-primary'
                     }`}
                   />
                   {fieldErrors.description && (
-                    <p className="mt-1 text-[11px] font-bold text-ploty-coral">
+                    <p className="mt-1 text-[11px] font-bold text-theme-accent">
                       {fieldErrors.description}
                     </p>
                   )}
@@ -364,7 +377,7 @@ export const ProjectsPage: React.FC = () => {
 
                 {/* Toggle Individual / En Equipo */}
                 <div>
-                  <label className="block text-xs font-black uppercase tracking-wider text-ploty-charcoal mb-1.5">
+                  <label className="block text-xs font-black uppercase tracking-wider text-theme-text mb-1.5">
                     Tipo de Proyecto
                   </label>
                   <div className="grid grid-cols-2 gap-3">
@@ -373,8 +386,8 @@ export const ProjectsPage: React.FC = () => {
                       onClick={() => setIsTeamProject(false)}
                       className={`p-3 rounded-2xl border-2 font-black text-xs flex items-center justify-center gap-2 transition-all cursor-pointer ${
                         !isTeamProject
-                          ? 'bg-ploty-charcoal text-ploty-white border-ploty-charcoal shadow-sm'
-                          : 'bg-ploty-sage/20 text-ploty-charcoal/70 border-ploty-charcoal/10'
+                          ? 'bg-theme-primary text-theme-text-inverse border-theme-primary shadow-sm'
+                          : 'bg-theme-elevated text-theme-text-secondary border-theme-border hover:border-theme-primary/50'
                       }`}
                     >
                       <User className="w-4 h-4" />
@@ -385,8 +398,8 @@ export const ProjectsPage: React.FC = () => {
                       onClick={() => setIsTeamProject(true)}
                       className={`p-3 rounded-2xl border-2 font-black text-xs flex items-center justify-center gap-2 transition-all cursor-pointer ${
                         isTeamProject
-                          ? 'bg-ploty-periwinkle text-ploty-white border-ploty-periwinkle shadow-sm'
-                          : 'bg-ploty-sage/20 text-ploty-charcoal/70 border-ploty-charcoal/10'
+                          ? 'bg-theme-primary text-theme-text-inverse border-theme-primary shadow-sm'
+                          : 'bg-theme-elevated text-theme-text-secondary border-theme-border hover:border-theme-primary/50'
                       }`}
                     >
                       <Users className="w-4 h-4" />
@@ -396,31 +409,33 @@ export const ProjectsPage: React.FC = () => {
                 </div>
 
                 {/* Icon & Color Presets */}
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-black uppercase tracking-wider text-ploty-charcoal mb-1.5">
+                    <label className="block text-xs font-black uppercase tracking-wider text-theme-text mb-1.5">
                       Ícono
                     </label>
                     <div className="flex flex-wrap gap-1.5">
-                      {ICON_PRESETS.map((ic) => (
+                      {PROJECT_ICON_OPTIONS.map((opt) => (
                         <button
-                          key={ic}
+                          key={opt.value}
                           type="button"
-                          onClick={() => setIcon(ic)}
-                          className={`w-9 h-9 rounded-xl text-lg flex items-center justify-center border-2 transition-all cursor-pointer ${
-                            icon === ic
-                              ? 'border-ploty-periwinkle bg-ploty-periwinkle/15 scale-105'
-                              : 'border-ploty-charcoal/10 bg-ploty-sage/10'
+                          onClick={() => setIcon(opt.value)}
+                          title={opt.label}
+                          aria-label={opt.label}
+                          className={`w-9 h-9 rounded-xl flex items-center justify-center border-2 transition-all cursor-pointer ${
+                            icon === opt.value
+                              ? 'border-theme-primary bg-theme-primary/20 text-theme-primary scale-105'
+                              : 'border-theme-border bg-theme-elevated text-theme-text-secondary hover:text-theme-text'
                           }`}
                         >
-                          {ic}
+                          <PlotyIcon name={opt.value} size={20} />
                         </button>
                       ))}
                     </div>
                   </div>
 
                   <div>
-                    <label className="flex items-center gap-1 text-xs font-black uppercase tracking-wider text-ploty-charcoal mb-1.5">
+                    <label className="flex items-center gap-1 text-xs font-black uppercase tracking-wider text-theme-text mb-1.5">
                       <Palette className="w-3.5 h-3.5" /> Color
                     </label>
                     <div className="flex flex-wrap gap-2">
@@ -429,10 +444,11 @@ export const ProjectsPage: React.FC = () => {
                           key={c}
                           type="button"
                           onClick={() => setColorHex(c)}
+                          aria-label={`Seleccionar color ${c}`}
                           className={`w-7 h-7 rounded-full border-2 transition-transform cursor-pointer ${
                             colorHex === c
-                              ? 'border-ploty-charcoal scale-115 shadow-sm'
-                              : 'border-transparent'
+                              ? 'border-theme-text scale-110 shadow-sm ring-2 ring-theme-primary/50'
+                              : 'border-theme-border'
                           }`}
                           style={{ backgroundColor: c }}
                         />
@@ -445,13 +461,13 @@ export const ProjectsPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setIsCreateOpen(false)}
-                    className="px-4 py-2.5 rounded-2xl border-2 border-ploty-charcoal/10 font-bold text-xs hover:bg-ploty-sage/20 cursor-pointer"
+                    className="px-4 py-2.5 rounded-2xl bg-theme-elevated border-2 border-theme-border text-theme-text font-bold text-xs hover:opacity-90 cursor-pointer"
                   >
                     Cancelar
                   </button>
                   <button
                     type="submit"
-                    className="px-5 py-2.5 rounded-2xl bg-ploty-periwinkle text-ploty-white font-black text-xs shadow-tactile-sm hover:opacity-90 cursor-pointer"
+                    className="px-5 py-2.5 rounded-2xl bg-theme-primary text-theme-text-inverse font-black text-xs shadow-tactile-sm hover:opacity-95 cursor-pointer"
                   >
                     Crear Proyecto
                   </button>

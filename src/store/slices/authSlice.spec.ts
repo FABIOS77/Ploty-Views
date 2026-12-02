@@ -213,5 +213,79 @@ describe('Auth Redux Slice (authSlice.ts)', () => {
       );
       expect(localStorage.getItem('ploty_user')).toBeNull();
     });
+
+    it('syncs user stats when activities/updateActivityProgress/fulfilled carries completedResult.updatedUser', () => {
+      const state = authReducer(initialTestState, {
+        type: 'activities/updateActivityProgress/fulfilled',
+        payload: {
+          completedResult: {
+            updatedUser: {
+              ...initialTestState.user,
+              xp: 450,
+              level: 3,
+              coins: 125,
+            },
+          },
+        },
+      });
+      expect(state.user?.xp).toBe(450);
+      expect(state.user?.level).toBe(3);
+      expect(state.user?.coins).toBe(125);
+    });
+
+    it('syncs user stats on neuro/completeFocusSession, completeZenSession, and claimAchievementNode', () => {
+      const sFocus = authReducer(initialTestState, {
+        type: 'neuro/completeFocusSession/fulfilled',
+        payload: {
+          updatedUser: {
+            ...initialTestState.user,
+            xp: 260,
+            coins: 65,
+            focusMinutesTotal: 150,
+          },
+        },
+      });
+      expect(sFocus.user?.xp).toBe(260);
+      expect(sFocus.user?.focusMinutesTotal).toBe(150);
+
+      const sZen = authReducer(sFocus, {
+        type: 'neuro/completeZenSession/fulfilled',
+        payload: {
+          updatedUser: {
+            ...sFocus.user,
+            xp: 280,
+            zenSessionsCompleted: 3,
+          },
+        },
+      });
+      expect(sZen.user?.xp).toBe(280);
+      expect(sZen.user?.zenSessionsCompleted).toBe(3);
+
+      const sClaim = authReducer(sZen, {
+        type: 'neuro/claimAchievementNode/fulfilled',
+        payload: {
+          updatedUser: {
+            ...sZen.user,
+            xp: 380,
+            coins: 105,
+          },
+        },
+      });
+      expect(sClaim.user?.xp).toBe(380);
+      expect(sClaim.user?.coins).toBe(105);
+    });
+
+    it('syncs restShields on neuro/activateRestShield/fulfilled without requiring updatedUser', () => {
+      const state = authReducer(initialTestState, {
+        type: 'neuro/activateRestShield/fulfilled',
+        payload: {
+          activated: true,
+          remainingRestShields: 1,
+          lastRestShieldUsedAt: '2026-12-01T21:00:00Z',
+        },
+      });
+      expect(state.user?.restShields).toBe(1);
+      expect(state.user?.lastRestShieldUsedAt).toBe('2026-12-01T21:00:00Z');
+    });
   });
 });

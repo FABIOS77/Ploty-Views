@@ -4,6 +4,9 @@
  */
 
 import { err, ok, type Result } from './fp-core';
+import type { ActivityTrackingMode } from './activity-selectors.fp';
+
+export type { ActivityTrackingMode };
 
 export type FieldErrors = Readonly<Record<string, string>>;
 
@@ -165,13 +168,42 @@ export interface ActivityFormInput {
   readonly dueDate?: string;
   readonly xpReward?: number;
   readonly coinReward?: number;
-  readonly projectId?: string;
-  readonly assigneeId?: string;
+  readonly projectId?: string | null;
+  readonly assigneeId?: string | null;
+  readonly requireProject?: boolean;
+  readonly trackingMode?: ActivityTrackingMode;
+  readonly targetValue?: number | string | null;
+  readonly stepValue?: number | string | null;
+  readonly unit?: string | null;
+  readonly category?: string | null;
 }
 
-export interface ValidatedActivityForm extends ActivityFormInput {
+export interface ValidatedActivityForm
+  extends Omit<
+    ActivityFormInput,
+    'projectId' | 'trackingMode' | 'targetValue' | 'stepValue' | 'unit' | 'category'
+  > {
+  readonly projectId?: string;
+  readonly trackingMode: ActivityTrackingMode;
+  readonly targetValue: number | null;
+  readonly stepValue: number;
+  readonly unit: string | null;
+  readonly category: string | null;
   readonly warnings: readonly string[];
 }
+
+const parseStrictInteger = (
+  raw: number | string | null | undefined,
+): number | null => {
+  if (raw === null || raw === undefined) return null;
+  if (typeof raw === 'string') {
+    const trimmed = raw.trim();
+    if (!trimmed) return null;
+    const num = Number(trimmed);
+    return Number.isInteger(num) ? num : Number.NaN;
+  }
+  return Number.isInteger(raw) ? raw : Number.NaN;
+};
 
 export const validateActivityForm = (
   input: ActivityFormInput,
@@ -179,11 +211,41 @@ export const validateActivityForm = (
 ): Result<Readonly<ValidatedActivityForm>, FieldErrors> => {
   const title = (input.title ?? '').trim();
   const description = (input.description ?? '').trim();
+  const projectId = (input.projectId ?? '').trim();
+  const requireProject = input.requireProject === true;
   const interval = input.recurrenceInterval ?? 1;
+  const trackingMode: ActivityTrackingMode = input.trackingMode ?? 'CHECKLIST';
+  const trimmedUnit = (input.unit ?? '').trim();
+  const trimmedCategory = (input.category ?? '').trim();
+
+  const parsedTarget =
+    trackingMode === 'COUNTER' ? parseStrictInteger(input.targetValue) : null;
+  const parsedStep =
+    trackingMode === 'COUNTER'
+      ? input.stepValue === undefined
+        ? 1
+        : parseStrictInteger(input.stepValue)
+      : 1;
+
+  const isTargetValid =
+    parsedTarget !== null &&
+    Number.isInteger(parsedTarget) &&
+    parsedTarget >= 1 &&
+    parsedTarget <= 1_000_000;
+
+  const maxAllowedStep = isTargetValid ? parsedTarget : 1_000_000;
+  const isStepValid =
+    parsedStep !== null &&
+    Number.isInteger(parsedStep) &&
+    parsedStep >= 1 &&
+    parsedStep <= maxAllowedStep;
 
   const errors: Record<string, string> = {
     ...(title.length < 3 || title.length > 120
       ? { title: 'El título debe tener entre 3 y 120 caracteres' }
+      : {}),
+    ...(requireProject && !projectId
+      ? { projectId: 'Debes seleccionar un proyecto para la actividad' }
       : {}),
     ...(input.type === 'RECURRING' &&
     (!Number.isInteger(interval) || interval < 1 || interval > 365)
@@ -199,6 +261,24 @@ export const validateActivityForm = (
     ...(input.coinReward !== undefined &&
     (input.coinReward < 0 || input.coinReward > 250)
       ? { coinReward: 'La recompensa en monedas debe estar entre 0 y 250' }
+      : {}),
+    ...(trackingMode === 'COUNTER' && !isTargetValid
+      ? {
+          targetValue:
+            'La meta objetivo debe ser un entero entre 1 y 1,000,000',
+        }
+      : {}),
+    ...(trackingMode === 'COUNTER' && !isStepValid
+      ? {
+          stepValue:
+            'El paso de incremento debe ser un entero entre 1 y la meta objetivo',
+        }
+      : {}),
+    ...(trackingMode === 'COUNTER' &&
+    (trimmedUnit.length < 1 || trimmedUnit.length > 30)
+      ? {
+          unit: 'La unidad es obligatoria y debe tener entre 1 y 30 caracteres',
+        }
       : {}),
   };
 
@@ -223,7 +303,13 @@ export const validateActivityForm = (
       ...input,
       title,
       description: description || undefined,
+      projectId: projectId || undefined,
       recurrenceInterval: input.type === 'RECURRING' ? interval : 1,
+      trackingMode,
+      targetValue: trackingMode === 'COUNTER' ? (parsedTarget as number) : null,
+      stepValue: trackingMode === 'COUNTER' ? (parsedStep as number) : 1,
+      unit: trackingMode === 'COUNTER' ? trimmedUnit : null,
+      category: trimmedCategory || null,
       warnings: Object.freeze(warnings),
     }),
   );

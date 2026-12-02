@@ -1,9 +1,8 @@
-/**
- * Pure Activity Selectors and Functional Aggregations
- * Transforms and filters raw activities without mutating the Redux store.
- */
+
 
 import { filter, groupBy, pipe, reduce, sortBy } from './fp-core';
+
+export type ActivityTrackingMode = 'CHECKLIST' | 'COUNTER';
 
 export interface ActivityItem {
   readonly id: string;
@@ -18,6 +17,12 @@ export interface ActivityItem {
   readonly coinReward: number;
   readonly dueDate?: string | null;
   readonly projectId?: string | null;
+  readonly trackingMode?: ActivityTrackingMode;
+  readonly targetValue?: number | null;
+  readonly currentValue?: number;
+  readonly unit?: string | null;
+  readonly stepValue?: number;
+  readonly category?: string | null;
   readonly creatorId: string;
   readonly assigneeId?: string | null;
   readonly creator?: {
@@ -43,6 +48,8 @@ export interface ActivityItem {
 
 export interface ActivityFilters {
   readonly projectId?: string | null;
+  readonly scope?: 'ALL' | 'INDEPENDENT' | 'PROJECT';
+  readonly category?: string | 'ALL';
   readonly type?: 'ALL' | 'SINGLE' | 'RECURRING';
   readonly status?: 'ALL' | 'PENDING' | 'IN_PROGRESS' | 'COMPLETED' | 'OVERDUE';
   readonly priority?: 'ALL' | 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
@@ -68,6 +75,19 @@ export const selectFilteredActivities = (
     activities,
     filter((act) => {
       if (filters.projectId && act.projectId !== filters.projectId) {
+        return false;
+      }
+      if (filters.scope === 'INDEPENDENT' && Boolean(act.projectId)) {
+        return false;
+      }
+      if (filters.scope === 'PROJECT' && !act.projectId) {
+        return false;
+      }
+      if (
+        filters.category &&
+        filters.category !== 'ALL' &&
+        act.category !== filters.category
+      ) {
         return false;
       }
       if (filters.type && filters.type !== 'ALL' && act.type !== filters.type) {
@@ -160,6 +180,17 @@ export const sortActivitiesByDueDate = (
 };
 
 /**
+ * Pure count of independent activities (without projectId)
+ */
+export const selectIndependentActivitiesCount = (
+  activities: readonly ActivityItem[],
+): number =>
+  reduce(
+    (acc: number, curr: ActivityItem) => acc + (!curr.projectId ? 1 : 0),
+    0,
+  )(activities);
+
+/**
  * Pure summary calculation for quick HUD metrics
  */
 export const computeActivitiesSummary = (activities: readonly ActivityItem[]) => {
@@ -173,6 +204,8 @@ export const computeActivitiesSummary = (activities: readonly ActivityItem[]) =>
       overdue: 0,
       progressPercent: 0,
       totalXpAvailable: 0,
+      independentCount: 0,
+      projectCount: 0,
     });
   }
 
@@ -184,18 +217,31 @@ export const computeActivitiesSummary = (activities: readonly ActivityItem[]) =>
         inProgress: number;
         overdue: number;
         totalXp: number;
+        independentCount: number;
+        projectCount: number;
       },
       curr: ActivityItem,
     ) => {
+      const hasProject = Boolean(curr.projectId);
       return {
         completed: acc.completed + (curr.status === 'COMPLETED' ? 1 : 0),
         pending: acc.pending + (curr.status === 'PENDING' ? 1 : 0),
         inProgress: acc.inProgress + (curr.status === 'IN_PROGRESS' ? 1 : 0),
         overdue: acc.overdue + (curr.status === 'OVERDUE' ? 1 : 0),
         totalXp: acc.totalXp + (curr.xpReward || 0),
+        independentCount: acc.independentCount + (hasProject ? 0 : 1),
+        projectCount: acc.projectCount + (hasProject ? 1 : 0),
       };
     },
-    { completed: 0, pending: 0, inProgress: 0, overdue: 0, totalXp: 0 },
+    {
+      completed: 0,
+      pending: 0,
+      inProgress: 0,
+      overdue: 0,
+      totalXp: 0,
+      independentCount: 0,
+      projectCount: 0,
+    },
   )(activities);
 
   const progressPercent = Math.round((counts.completed / total) * 100);
@@ -208,5 +254,7 @@ export const computeActivitiesSummary = (activities: readonly ActivityItem[]) =>
     overdue: counts.overdue,
     progressPercent,
     totalXpAvailable: counts.totalXp,
+    independentCount: counts.independentCount,
+    projectCount: counts.projectCount,
   });
 };
