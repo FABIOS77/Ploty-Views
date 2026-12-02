@@ -10,6 +10,8 @@ import { ProjectsPage } from './pages/projects/ProjectsPage';
 import { ShopPage } from './pages/shop/ShopPage';
 import { ReportsPage } from './pages/reports/ReportsPage';
 import { ProfilePage } from './pages/profile/ProfilePage';
+import { NeuroHubPage } from './pages/neuro/NeuroHubPage';
+import { RankingPage } from './pages/ranking/RankingPage';
 
 export const App: React.FC = () => {
   return (
@@ -25,6 +27,8 @@ export const App: React.FC = () => {
             <Route index element={<Navigate to="/activities" replace />} />
             <Route path="activities" element={<ActivitiesPage />} />
             <Route path="projects" element={<ProjectsPage />} />
+            <Route path="/neuro" element={<NeuroHubPage />} />
+            <Route path="/ranking" element={<RankingPage />} />
             <Route path="shop" element={<ShopPage />} />
             <Route path="reports" element={<ReportsPage />} />
             <Route path="profile" element={<ProfilePage />} />

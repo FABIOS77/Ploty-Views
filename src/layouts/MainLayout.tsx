@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Outlet, Navigate } from 'react-router-dom';
 import { NavbarHUD } from '../components/NavbarHUD';
 import { Sidebar } from '../components/Sidebar';
@@ -7,6 +7,10 @@ import { LevelUpAndUnlockModal } from '../components/LevelUpAndUnlockModal';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { fetchUserProfile } from '../store/slices/authSlice';
 import { clearPreviewTheme, fetchCatalog } from '../store/slices/gamificationSlice';
+import {
+  fetchAchievementTree,
+  fetchNeuroStatus,
+} from '../store/slices/neuroSlice';
 import { resolveThemeTokens, applyThemeToDocument } from '../common/fp/theme-resolver.fp';
 import { Eye, RotateCcw } from 'lucide-react';
 
@@ -16,6 +20,12 @@ export const MainLayout: React.FC = () => {
   const { previewTheme, equippedTheme, catalog } = useAppSelector(
     (state) => state.gamification,
   );
+  const {
+    achievementTree,
+    wellness,
+    loading: neuroLoading,
+  } = useAppSelector((state) => state.neuro);
+  const hasPreloadedNeuroRef = useRef<boolean>(false);
 
   useEffect(() => {
     if (token) {
@@ -25,6 +35,34 @@ export const MainLayout: React.FC = () => {
       }
     }
   }, [token, dispatch, catalog.length]);
+
+  // Preload Neuro status & Achievement tree on active session so Sidebar badge appears immediately
+  useEffect(() => {
+    const hasActiveSession = Boolean(isAuthenticated || user || token);
+    if (!hasActiveSession) {
+      hasPreloadedNeuroRef.current = false;
+      return;
+    }
+    if (hasPreloadedNeuroRef.current || neuroLoading) {
+      return;
+    }
+
+    hasPreloadedNeuroRef.current = true;
+    if (achievementTree.length === 0) {
+      dispatch(fetchAchievementTree());
+    }
+    if (!wellness) {
+      dispatch(fetchNeuroStatus());
+    }
+  }, [
+    isAuthenticated,
+    user,
+    token,
+    neuroLoading,
+    achievementTree.length,
+    wellness,
+    dispatch,
+  ]);
 
   // Apply active or preview theme tokens to document root
   useEffect(() => {
@@ -38,10 +76,10 @@ export const MainLayout: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-ploty-sage text-ploty-charcoal flex flex-col font-sans transition-colors">
+    <div className="min-h-screen bg-theme-canvas text-theme-text flex flex-col font-sans transition-colors">
       {/* Floating Theme Live Preview Banner */}
       {previewTheme && (
-        <div className="bg-ploty-primary text-ploty-white px-4 py-2 flex items-center justify-between text-xs font-black shadow-tactile-sm z-50">
+        <div className="bg-theme-primary text-theme-text-inverse px-4 py-2 flex items-center justify-between text-xs font-black shadow-tactile-sm z-50">
           <div className="flex items-center gap-2">
             <Eye className="w-4 h-4 animate-pulse" />
             <span>
@@ -50,7 +88,7 @@ export const MainLayout: React.FC = () => {
           </div>
           <button
             onClick={() => dispatch(clearPreviewTheme())}
-            className="flex items-center gap-1 px-3 py-1 rounded-xl bg-ploty-white/20 hover:bg-ploty-white/30 text-ploty-white transition-colors cursor-pointer"
+            className="flex items-center gap-1 px-3 py-1 rounded-xl bg-theme-text-inverse/20 hover:bg-theme-text-inverse/30 text-theme-text-inverse transition-colors cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" /> Restaurar Tema Anterior
           </button>

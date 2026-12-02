@@ -2,88 +2,47 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import {
   Award,
-  Sparkles,
   Coins,
   Shield,
   Palette,
   Check,
   Lock,
   Trophy,
-  Flame,
   Eye,
   Crown,
   Tag,
   CircleDot,
-  FolderKanban,
 } from 'lucide-react';
 import { PlotyIcon } from '../../components/PlotyIcon';
+import { CompetitiveLeaderboard } from '../../components/ranking/CompetitiveLeaderboard';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import {
   fetchCatalog,
   buyItem,
   equipItem,
-  fetchLeaderboard,
   setPreviewTheme,
   clearPreviewTheme,
   type CatalogItem,
-  type LeaderboardPeriod,
-  type LeagueTier,
 } from '../../store/slices/gamificationSlice';
 import { syncUserStats, fetchUserProfile } from '../../store/slices/authSlice';
-import { fetchProjects } from '../../store/slices/projectsSlice';
 import { resolveThemeTokens, applyThemeToDocument } from '../../common/fp/theme-resolver.fp';
 import { BentoSpringCard } from '../../common/motion/BentoSpringCard';
 import { StaggerContainer, StaggerItem } from '../../common/motion/StaggerList';
 import { triggerDopamineConfetti } from '../../common/motion/confetti';
 import { springConfig } from '../../common/motion/motion-skills';
 
-const LEAGUE_META: Readonly<Record<LeagueTier, { label: string; icon: string }>> =
-  Object.freeze({
-    BRONZE: { label: 'Bronce', icon: 'solar:shield-star-bold-duotone' },
-    SILVER: { label: 'Plata', icon: 'solar:shield-star-bold-duotone' },
-    GOLD: { label: 'Oro', icon: 'solar:cup-star-bold-duotone' },
-    DIAMOND: { label: 'Diamante', icon: 'solar:diamond-bold-duotone' },
-    LEGEND: { label: 'Leyenda', icon: 'solar:crown-bold-duotone' },
-  });
-
 export const ShopPage: React.FC = () => {
   const dispatch = useAppDispatch();
-  const {
-    catalog,
-    leaderboard,
-    myStanding,
-    leaderboardPeriod,
-    previewTheme,
-    actionLoading,
-  } = useAppSelector((state) => state.gamification);
+  const { catalog, previewTheme, actionLoading } = useAppSelector(
+    (state) => state.gamification,
+  );
   const currentUser = useAppSelector((state) => state.auth.user);
-  const projects = useAppSelector((state) => state.projects.projects);
 
   const [activeTab, setActiveTab] = useState<'themes' | 'medals' | 'cosmetics' | 'leaderboard'>('themes');
-  const [leaderboardProjectId, setLeaderboardProjectId] = useState<string>('');
-  const [period, setPeriod] = useState<LeaderboardPeriod>(leaderboardPeriod || 'all');
 
   useEffect(() => {
     dispatch(fetchCatalog());
-    dispatch(fetchProjects());
-    dispatch(fetchLeaderboard({ period: 'all' }));
   }, [dispatch]);
-
-  const handleLeaderboardFilter = (projId: string, nextPeriod: LeaderboardPeriod = period) => {
-    setLeaderboardProjectId(projId);
-    setPeriod(nextPeriod);
-    dispatch(
-      fetchLeaderboard({
-        projectId: projId || undefined,
-        period: nextPeriod,
-      }),
-    );
-  };
-
-  const safeLeaderboard = useMemo(
-    () => (Array.isArray(leaderboard) ? leaderboard : []),
-    [leaderboard],
-  );
 
   // Filter items by category
   const themesList = useMemo(
@@ -587,197 +546,8 @@ export const ShopPage: React.FC = () => {
         </StaggerContainer>
       )}
 
-      {/* 4. LEADERBOARD TAB (Global, Period & Project Filter) */}
-      {activeTab === 'leaderboard' && (
-        <div className="bg-theme-card text-theme-text border border-theme-border rounded-3xl shadow-tactile p-6 sm:p-8 space-y-6">
-          <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 pb-4 border-b border-theme-border">
-            <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-2xl bg-theme-gold/15 border border-theme-gold/40 flex items-center justify-center text-theme-gold shrink-0">
-                <PlotyIcon name="solar:cup-star-bold-duotone" size={26} />
-              </div>
-              <div>
-                <h3 className="text-xl font-black text-theme-text">Salón de la Fama Ploty</h3>
-                <p className="text-xs text-theme-text-secondary">
-                  Ranking oficial clasificado por experiencia acumulada y consistencia de rachas.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3">
-              {/* Period Toggle */}
-              <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-theme-elevated border border-theme-border">
-                <button
-                  type="button"
-                  onClick={() => handleLeaderboardFilter(leaderboardProjectId, 'all')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer ${
-                    period === 'all'
-                      ? 'bg-theme-primary text-theme-text-inverse shadow-sm'
-                      : 'text-theme-text-secondary hover:text-theme-text'
-                  }`}
-                >
-                  Histórico
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleLeaderboardFilter(leaderboardProjectId, 'weekly')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer ${
-                    period === 'weekly'
-                      ? 'bg-theme-primary text-theme-text-inverse shadow-sm'
-                      : 'text-theme-text-secondary hover:text-theme-text'
-                  }`}
-                >
-                  Semanal
-                </button>
-              </div>
-
-              {/* Filter by Project */}
-              <div className="flex items-center gap-2">
-                <FolderKanban className="w-4 h-4 text-theme-text-muted" />
-                <select
-                  value={leaderboardProjectId}
-                  onChange={(e) => handleLeaderboardFilter(e.target.value, period)}
-                  className="px-3 py-2 rounded-xl bg-theme-elevated border border-theme-border text-theme-text text-xs font-bold focus:outline-none focus:border-theme-primary"
-                >
-                  <option value="">Ranking Global (Todos)</option>
-                  {projects.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-          </div>
-
-          {/* My Standing Highlight */}
-          {myStanding && (
-            <div className="p-4 rounded-2xl bg-theme-primary/10 border border-theme-primary/30 flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <span className="px-3 py-1.5 rounded-xl bg-theme-primary text-theme-text-inverse font-black text-sm">
-                  #{myStanding.rank}
-                </span>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-black uppercase tracking-wider text-theme-text">
-                      Tu Posición Actual
-                    </span>
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-theme-gold/20 border border-theme-gold/50 text-[10px] font-black text-theme-text">
-                      <PlotyIcon
-                        name={LEAGUE_META[myStanding.league]?.icon || 'solar:shield-star-bold-duotone'}
-                        size={12}
-                        className="text-theme-gold"
-                      />
-                      <span>Liga {LEAGUE_META[myStanding.league]?.label || myStanding.league}</span>
-                    </span>
-                  </div>
-                  <p className="text-xs text-theme-text-secondary mt-0.5">
-                    {myStanding.rivalUsername && myStanding.xpToNextRank > 0
-                      ? `A ${myStanding.xpToNextRank.toLocaleString()} XP de superar a ${myStanding.rivalUsername}`
-                      : 'Liderando tu división en este periodo'}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-1.5 text-sm font-black text-theme-primary">
-                <Sparkles className="w-4 h-4" />
-                <span>{myStanding.xp.toLocaleString()} XP</span>
-              </div>
-            </div>
-          )}
-
-          <div className="space-y-3">
-            {safeLeaderboard.length > 0 ? (
-              safeLeaderboard.map((player, idx) => {
-                const rankColor =
-                  idx === 0
-                    ? 'bg-theme-gold/25 text-theme-text border border-theme-gold shadow-gold-glow'
-                    : idx === 1
-                      ? 'bg-theme-primary/20 text-theme-primary border border-theme-primary/40'
-                      : idx === 2
-                        ? 'bg-theme-accent/20 text-theme-accent border border-theme-accent/40'
-                        : 'bg-theme-elevated text-theme-text-secondary border border-theme-border';
-
-                const leagueInfo = player.league ? LEAGUE_META[player.league] : null;
-
-                return (
-                  <div
-                    key={player.id || player.userId || idx}
-                    className={`p-4 rounded-2xl border flex items-center justify-between gap-4 transition-all ${
-                      player.id === currentUser?.id
-                        ? 'border-2 border-theme-primary bg-theme-primary/10'
-                        : 'border-theme-border bg-theme-elevated/60'
-                    }`}
-                  >
-                    <div className="flex items-center gap-4">
-                      <span
-                        className={`w-9 h-9 rounded-xl font-black text-sm flex items-center justify-center flex-shrink-0 shadow-sm ${rankColor}`}
-                      >
-                        #{player.rank || idx + 1}
-                      </span>
-
-                      <div className="flex items-center gap-3">
-                        {player.avatarUrl ? (
-                          <img
-                            src={player.avatarUrl}
-                            alt={player.username}
-                            className="w-10 h-10 rounded-full object-cover border border-theme-border"
-                          />
-                        ) : (
-                          <div className="w-10 h-10 rounded-full bg-theme-primary/20 text-theme-primary font-black text-sm flex items-center justify-center">
-                            {player.username.slice(0, 2).toUpperCase()}
-                          </div>
-                        )}
-
-                        <div>
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <p className="font-black text-sm text-theme-text">
-                              {player.username}
-                            </p>
-                            {player.id === currentUser?.id && (
-                              <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-lg bg-theme-primary text-theme-text-inverse">
-                                Tú
-                              </span>
-                            )}
-                            {leagueInfo && (
-                              <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase px-2 py-0.5 rounded-lg bg-theme-card border border-theme-border text-theme-text-secondary">
-                                <PlotyIcon
-                                  name={leagueInfo.icon}
-                                  size={12}
-                                  className="text-theme-gold"
-                                />
-                                <span>{leagueInfo.label}</span>
-                              </span>
-                            )}
-                          </div>
-                          <p className="text-[11px] font-bold text-theme-text-muted">
-                            Nivel {player.level}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-4">
-                      <div className="flex items-center gap-1 text-theme-accent text-xs font-black">
-                        <Flame className="w-4 h-4" />
-                        <span>{player.currentStreak || 0}d</span>
-                      </div>
-
-                      <div className="flex items-center gap-1 text-theme-primary text-xs font-black min-w-[80px] justify-end">
-                        <Sparkles className="w-4 h-4" />
-                        <span>{player.xp.toLocaleString()} XP</span>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })
-            ) : (
-              <div className="text-center py-12 text-xs text-theme-text-muted">
-                No hay usuarios clasificados en este filtro.
-              </div>
-            )}
-          </div>
-        </div>
-      )}
+      {/* 4. LEADERBOARD TAB (Unified CompetitiveLeaderboard) */}
+      {activeTab === 'leaderboard' && <CompetitiveLeaderboard compact />}
     </div>
   );
 };

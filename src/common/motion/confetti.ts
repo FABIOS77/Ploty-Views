@@ -1,9 +1,5 @@
 import confetti from 'canvas-confetti';
 
-/**
- * Skill 4: Dopamine Confetti Particle Explosion
- * Fires festive tactile particles using active theme colors or Level 0 defaults.
- */
 export const triggerDopamineConfetti = (customColors?: readonly string[]) => {
   const colors = customColors && customColors.length > 0
     ? [...customColors]
@@ -19,7 +15,6 @@ export const triggerDopamineConfetti = (customColors?: readonly string[]) => {
     scalar: 1.1,
   });
 
-  // Secondary delayed dual-fan burst for maximum dopamine feedback
   setTimeout(() => {
     confetti({
       particleCount: 45,
@@ -38,9 +33,7 @@ export const triggerDopamineConfetti = (customColors?: readonly string[]) => {
   }, 150);
 };
 
-/**
- * Epic Celebration Confetti for Level-Up & Achievement Unlocks
- */
+
 export const triggerLevelUpCelebration = (customColors?: readonly string[]) => {
   const colors = customColors && customColors.length > 0
     ? [...customColors]
@@ -61,4 +54,45 @@ export const triggerLevelUpCelebration = (customColors?: readonly string[]) => {
       colors,
     });
   }, 200);
+};
+
+const DEFAULT_NODE_CLAIM_COLORS: readonly string[] = [
+  '#F59E0B',
+  '#FB923C',
+  '#10B981',
+  '#8B5CF6',
+];
+
+const clampUnitInterval = (value: number): number => {
+  if (!Number.isFinite(value)) return 0.5;
+  return Math.min(1, Math.max(0, value));
+};
+
+export const triggerNodeClaimBurst = (
+  originX: number,
+  originY: number,
+  colors?: readonly string[],
+): void => {
+  if (
+    typeof window !== 'undefined' &&
+    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  ) {
+    return;
+  }
+
+  const x = clampUnitInterval(originX);
+  const y = clampUnitInterval(originY);
+  const resolvedColors =
+    colors && colors.length > 0 ? [...colors] : [...DEFAULT_NODE_CLAIM_COLORS];
+
+  confetti({
+    particleCount: 38,
+    spread: 68,
+    startVelocity: 28,
+    scalar: 0.85,
+    ticks: 90,
+    origin: { x, y },
+    colors: resolvedColors,
+    disableForReducedMotion: true,
+  });
 };

@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   CheckSquare,
@@ -217,6 +218,7 @@ const PRIORITY_COLORS: Record<string, { bg: string; text: string; border: string
 
 export const ActivitiesPage: React.FC = () => {
   const dispatch = useAppDispatch();
+  const navigate = useNavigate();
   const { activities, filters, loading, completingId, error, conflictNotice } =
     useAppSelector((state) => state.activities);
   const filteredActivities = useAppSelector(selectFilteredActivitiesMemo);
@@ -1293,20 +1295,56 @@ export const ActivitiesPage: React.FC = () => {
                                 </motion.div>
                               )}
                             </AnimatePresence>
+
+                            {(isPending || isInProgress) && (
+                              <button
+                                type="button"
+                                onClick={() => navigate(`/neuro?activityId=${act.id}`)}
+                                title="Iniciar Sprint de Enfoque (Noradrenalina) para esta meta"
+                                className="w-full py-2 px-3 rounded-2xl bg-theme-elevated hover:bg-theme-primary/15 text-theme-text hover:text-theme-primary border border-theme-border hover:border-theme-primary/40 font-black text-[11px] tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                              >
+                                <PlotyIcon
+                                  name="solar:stopwatch-bold-duotone"
+                                  size={16}
+                                  className="text-theme-primary"
+                                />
+                                <span>Enfocar</span>
+                              </button>
+                            )}
                           </>
                         )}
                       </>
                     ) : (
                       <>
-                        {isPending && (
-                          <button
-                            type="button"
-                            onClick={() => handleSetInProgress(act)}
-                            className="w-full py-2 px-3 rounded-2xl bg-theme-primary/15 hover:bg-theme-primary/25 text-theme-primary font-black text-[11px] tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer"
-                          >
-                            <Play className="w-3.5 h-3.5" />
-                            <span>Marcar En Progreso</span>
-                          </button>
+                        {(isPending || isInProgress) && (
+                          <div className="flex items-center gap-2">
+                            {isPending && (
+                              <button
+                                type="button"
+                                onClick={() => handleSetInProgress(act)}
+                                className="flex-1 py-2 px-3 rounded-2xl bg-theme-primary/15 hover:bg-theme-primary/25 text-theme-primary font-black text-[11px] tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                              >
+                                <Play className="w-3.5 h-3.5" />
+                                <span>Marcar En Progreso</span>
+                              </button>
+                            )}
+
+                            <button
+                              type="button"
+                              onClick={() => navigate(`/neuro?activityId=${act.id}`)}
+                              title="Iniciar Sprint de Enfoque (Noradrenalina) para esta actividad"
+                              className={`${
+                                isPending ? 'shrink-0 px-3.5' : 'w-full px-3'
+                              } py-2 rounded-2xl bg-theme-elevated hover:bg-theme-primary/15 text-theme-text hover:text-theme-primary border border-theme-border hover:border-theme-primary/40 font-black text-[11px] tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer`}
+                            >
+                              <PlotyIcon
+                                name="solar:stopwatch-bold-duotone"
+                                size={16}
+                                className="text-theme-primary"
+                              />
+                              <span>Enfocar</span>
+                            </button>
+                          </div>
                         )}
 
                         <motion.button
