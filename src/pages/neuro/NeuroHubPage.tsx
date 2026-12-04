@@ -73,7 +73,7 @@ export const NeuroHubPage: React.FC = () => {
         <div className="space-y-3">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-2xl bg-theme-primary/15 border border-theme-primary/30 text-theme-primary text-xs font-black uppercase tracking-wider">
             <PlotyIcon name="solar:bolt-circle-bold-duotone" size={16} />
-            <span>Centro Neuro-Productivo Ploty</span>
+            <span>Estación de Alto Rendimiento</span>
           </div>
 
           <div className="flex items-start gap-3.5">
@@ -82,10 +82,10 @@ export const NeuroHubPage: React.FC = () => {
             </div>
             <div>
               <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-theme-text">
-                Neuro-Hub
+                Zona de Flujo
               </h1>
               <p className="mt-1 text-sm text-theme-text-secondary max-w-2xl">
-                Equilibra tu rendimiento cognitivo combinando recompensas por metas, sprints de enfoque profundo y pausas conscientes de recuperación.
+                Potencia tu productividad diaria combinando misiones, sprints de enfoque profundo y pausas conscientes de recuperación.
               </p>
             </div>
           </div>
@@ -94,15 +94,15 @@ export const NeuroHubPage: React.FC = () => {
           <div className="flex flex-wrap items-center gap-2 pt-1">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-theme-gold/15 border border-theme-gold/40 text-theme-gold text-xs font-black">
               <PlotyIcon name="solar:bolt-bold-duotone" size={14} />
-              <span>Dopamina · Impulso y Misiones</span>
+              <span>Impulso • Metas y Misiones</span>
             </span>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-theme-accent/15 border border-theme-accent/40 text-theme-accent text-xs font-black">
               <PlotyIcon name="solar:stopwatch-bold-duotone" size={14} />
-              <span>Noradrenalina · Sprints de Enfoque</span>
+              <span>Enfoque • Sprints de Energía</span>
             </span>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-theme-primary/15 border border-theme-primary/40 text-theme-primary text-xs font-black">
               <PlotyIcon name="solar:meditation-round-bold-duotone" size={14} />
-              <span>GABA · Calma y Protección</span>
+              <span>Calma • Equilibrio y Pausa</span>
             </span>
           </div>
         </div>
@@ -110,7 +110,7 @@ export const NeuroHubPage: React.FC = () => {
         {/* Main 2-Tab Selector */}
         <div
           role="tablist"
-          aria-label="Secciones de Neuro-Hub"
+          aria-label="Secciones de Zona de Flujo"
           className="flex items-center gap-1.5 bg-theme-elevated p-1.5 rounded-2xl border border-theme-border flex-wrap shrink-0"
         >
           <button

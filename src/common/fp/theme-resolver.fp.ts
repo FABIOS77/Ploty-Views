@@ -1,6 +1,6 @@
 /**
  * Pure Functional Theme Resolver for Ploty-Views
- * Manages 5 contrasting dynamic themes (2 free base themes + 3 unlockable themes),
+ * Manages 7 contrasting dynamic themes (2 free base themes + 5 unlockable themes),
  * WCAG AA semantic RGB channel tokens, live previewing, and runtime CSS variable injection.
  */
 
@@ -269,52 +269,223 @@ export const THEME_EMERALD_MATRIX: Readonly<ThemeTokens> = Object.freeze({
   rgbGold: '167 243 208',
 });
 
+/**
+ * Unlockable Theme: Crimson Ruby Executive (Executive Wine & Warm Gold)
+ */
+export const THEME_CRIMSON_RUBY: Readonly<ThemeTokens> = Object.freeze({
+  white: '#FFFFFF',
+  charcoal: '#080305',
+  periwinkle: '#E11D48',
+  coral: '#F59E0B',
+  gold: '#FBBF24',
+  sage: '#180B0F',
+  canvas: '#0D0608',
+  card: '#180B0F',
+  dark: '#080305',
+  primaryColor: '#E11D48',
+  backgroundColor: '#0D0608',
+  accentColor: '#F59E0B',
+  goldColor: '#FBBF24',
+  textColor: '#FFF1F2',
+  textDarkColor: '#FFFFFF',
+  shadow: '4px 4px 0px 0px #E11D48',
+  glowEffect: true,
+  confettiColors: Object.freeze(['#E11D48', '#F59E0B', '#FBBF24', '#FB7185', '#FFF1F2']),
+  themeCode: 'THEME_CRIMSON_RUBY',
+  name: 'Crimson Ruby Executive',
+
+  mode: 'dark',
+  rgbCanvas: '13 6 8',
+  rgbCard: '24 11 15',
+  rgbElevated: '38 17 23',
+  rgbTextPrimary: '255 241 242',
+  rgbTextSecondary: '226 180 188',
+  rgbTextMuted: '168 121 130',
+  rgbTextInverse: '255 255 255',
+  rgbBorder: '63 26 36',
+  rgbPrimary: '225 29 72',
+  rgbAccent: '245 158 11',
+  rgbGold: '251 191 36',
+});
+
+/**
+ * Unlockable Theme: Royal Emerald & Amber (Deep Forest Emerald & Warm Amber Gold)
+ */
+export const THEME_ROYAL_EMERALD: Readonly<ThemeTokens> = Object.freeze({
+  white: '#FFFFFF',
+  charcoal: '#030806',
+  periwinkle: '#10B981',
+  coral: '#F59E0B',
+  gold: '#FBBF24',
+  sage: '#0B1915',
+  canvas: '#050D0B',
+  card: '#0B1915',
+  dark: '#030806',
+  primaryColor: '#10B981',
+  backgroundColor: '#050D0B',
+  accentColor: '#F59E0B',
+  goldColor: '#FBBF24',
+  textColor: '#ECFDF5',
+  textDarkColor: '#FFFFFF',
+  shadow: '4px 4px 0px 0px #10B981',
+  glowEffect: true,
+  confettiColors: Object.freeze(['#10B981', '#F59E0B', '#FBBF24', '#34D399', '#ECFDF5']),
+  themeCode: 'THEME_ROYAL_EMERALD',
+  name: 'Royal Emerald & Amber',
+
+  mode: 'dark',
+  rgbCanvas: '5 13 11',
+  rgbCard: '11 25 21',
+  rgbElevated: '18 41 34',
+  rgbTextPrimary: '236 253 245',
+  rgbTextSecondary: '167 215 197',
+  rgbTextMuted: '107 158 140',
+  rgbTextInverse: '5 46 22',
+  rgbBorder: '26 61 50',
+  rgbPrimary: '16 185 129',
+  rgbAccent: '245 158 11',
+  rgbGold: '251 191 36',
+});
+
 export const THEME_DEFAULT = THEME_TACTILE_BENTO;
 export const THEME_DEFAULT_PLOTY = THEME_INDIGO_OBSIDIAN;
 export const THEME_INDIGO_CORE = THEME_INDIGO_OBSIDIAN;
 
-export const THEME_CATALOG_REGISTRY: Record<string, Readonly<ThemeTokens>> = {
+/**
+ * Pure key normalizer for case-insensitive and punctuation-tolerant theme alias lookups.
+ */
+export const normalizeThemeKey = (raw: string): string =>
+  raw
+    .trim()
+    .toUpperCase()
+    .replace(/&/g, ' AND ')
+    .replace(/[^A-Z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '');
+
+export const THEME_CATALOG_REGISTRY: Readonly<Record<string, Readonly<ThemeTokens>>> = Object.freeze({
   // Free Theme 1 aliases
   THEME_DEFAULT: THEME_TACTILE_BENTO,
   THEME_TACTILE_BENTO: THEME_TACTILE_BENTO,
+  TACTILE_BENTO: THEME_TACTILE_BENTO,
   DEFAULT: THEME_TACTILE_BENTO,
 
   // Free Theme 2 aliases
   THEME_DEFAULT_PLOTY: THEME_INDIGO_OBSIDIAN,
   THEME_INDIGO_CORE: THEME_INDIGO_OBSIDIAN,
+  THEME_INDIGO_OBSIDIAN: THEME_INDIGO_OBSIDIAN,
+  INDIGO_CORE: THEME_INDIGO_OBSIDIAN,
+  INDIGO_OBSIDIAN: THEME_INDIGO_OBSIDIAN,
   THEME_CLASSIC_DARK: THEME_INDIGO_OBSIDIAN,
+  CLASSIC_DARK: THEME_INDIGO_OBSIDIAN,
   THEME_DARK: THEME_INDIGO_OBSIDIAN,
 
   // Unlockable themes
   THEME_CYBERPUNK_NEON,
   THEME_CYBERPUNK: THEME_CYBERPUNK_NEON,
+  CYBERPUNK_NEON: THEME_CYBERPUNK_NEON,
+  CYBERPUNK: THEME_CYBERPUNK_NEON,
+  CYBERPUNK_NEON_OVERDRIVE: THEME_CYBERPUNK_NEON,
+
   THEME_SOLAR_GOLD,
   THEME_SOLAR_FLARE: THEME_SOLAR_GOLD,
+  SOLAR_GOLD: THEME_SOLAR_GOLD,
+  SOLAR_FLARE: THEME_SOLAR_GOLD,
+  SOLAR_FLARE_EXECUTIVE: THEME_SOLAR_GOLD,
+
   THEME_EMERALD_MATRIX,
   THEME_MATRIX: THEME_EMERALD_MATRIX,
-};
+  EMERALD_MATRIX: THEME_EMERALD_MATRIX,
+  MATRIX: THEME_EMERALD_MATRIX,
+  EMERALD_MATRIX_HACKER: THEME_EMERALD_MATRIX,
+
+  // Executive Crimson Ruby aliases
+  THEME_CRIMSON_RUBY,
+  THEME_RUBY: THEME_CRIMSON_RUBY,
+  CRIMSON_RUBY: THEME_CRIMSON_RUBY,
+  RUBY: THEME_CRIMSON_RUBY,
+  CRIMSON_RUBY_EXECUTIVE: THEME_CRIMSON_RUBY,
+
+  // Royal Emerald & Amber aliases (specific keys prevent any collision with EMERALD_MATRIX)
+  THEME_ROYAL_EMERALD,
+  THEME_EMERALD_AMBER: THEME_ROYAL_EMERALD,
+  ROYAL_EMERALD: THEME_ROYAL_EMERALD,
+  EMERALD_AMBER: THEME_ROYAL_EMERALD,
+  ROYAL_EMERALD_AND_AMBER: THEME_ROYAL_EMERALD,
+  ROYAL_EMERALD_AMBER: THEME_ROYAL_EMERALD,
+});
 
 export const LEVEL_0_PALETTE = THEME_TACTILE_BENTO;
+
+/**
+ * Pure helper to look up a registered theme by exact code, normalized alias, or prefix-stripped alias.
+ */
+const lookupRegisteredTheme = (rawIdentifier?: string): Readonly<ThemeTokens> | undefined => {
+  if (!rawIdentifier || typeof rawIdentifier !== 'string') return undefined;
+
+  const trimmed = rawIdentifier.trim();
+  if (!trimmed) return undefined;
+
+  // 1. Exact key match (highest priority)
+  if (THEME_CATALOG_REGISTRY[trimmed]) {
+    return THEME_CATALOG_REGISTRY[trimmed];
+  }
+
+  // 2. Normalized case-insensitive / punctuation-tolerant exact alias match
+  const normalized = normalizeThemeKey(trimmed);
+  if (normalized && THEME_CATALOG_REGISTRY[normalized]) {
+    return THEME_CATALOG_REGISTRY[normalized];
+  }
+
+  // 3. Prefix-stripped exact alias match (e.g. THEME_CRIMSON_RUBY_EXECUTIVE -> CRIMSON_RUBY_EXECUTIVE)
+  const stripped = normalized.replace(/^THEME_/, '');
+  if (stripped && THEME_CATALOG_REGISTRY[stripped]) {
+    return THEME_CATALOG_REGISTRY[stripped];
+  }
+
+  return undefined;
+};
 
 /**
  * Pure function to resolve active theme tokens from user's equipped theme object or code
  */
 export const resolveThemeTokens = (
-  equippedTheme?: {
-    code?: string;
-    metadata?: any;
-  } | null,
+  equippedTheme?:
+    | string
+    | {
+        code?: string;
+        name?: string;
+        metadata?: any;
+      }
+    | null,
 ): Readonly<ThemeTokens> => {
-  if (!equippedTheme || !equippedTheme.code) {
+  if (!equippedTheme) {
     return LEVEL_0_PALETTE;
   }
 
-  const registered = THEME_CATALOG_REGISTRY[equippedTheme.code];
+  if (typeof equippedTheme === 'string') {
+    return lookupRegisteredTheme(equippedTheme) ?? LEVEL_0_PALETTE;
+  }
+
+  const rawCode = equippedTheme.code?.trim();
+  if (!rawCode) {
+    const byName = lookupRegisteredTheme(equippedTheme.name);
+    return byName ?? LEVEL_0_PALETTE;
+  }
+
+  const registered = lookupRegisteredTheme(rawCode);
   if (registered) {
     return registered;
   }
 
   const meta = equippedTheme.metadata || {};
+  const hasCustomMetadata = Object.keys(meta).length > 0;
+  if (!hasCustomMetadata) {
+    const byName = lookupRegisteredTheme(equippedTheme.name);
+    if (byName) {
+      return byName;
+    }
+  }
+
   const rgbCanvas = hexToRgbChannels(meta.backgroundColor, LEVEL_0_PALETTE.rgbCanvas);
   const isDarkCanvas = computeRgbRelativeLuminance(rgbCanvas) < 0.25;
   const basePalette = isDarkCanvas ? THEME_INDIGO_OBSIDIAN : LEVEL_0_PALETTE;
@@ -330,8 +501,8 @@ export const resolveThemeTokens = (
     dark: meta.darkColor || basePalette.dark,
     shadow: meta.shadow || basePalette.shadow,
     glowEffect: Boolean(meta.glowEffect),
-    themeCode: equippedTheme.code,
-    name: equippedTheme.code,
+    themeCode: rawCode,
+    name: rawCode,
     mode: isDarkCanvas ? 'dark' : 'light',
     rgbCanvas,
     rgbCard: hexToRgbChannels(meta.cardColor, basePalette.rgbCard),

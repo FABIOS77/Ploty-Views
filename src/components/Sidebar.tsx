@@ -27,7 +27,7 @@ const navItems: NavItem[] = [
   { to: '/activities', label: 'Actividades', icon: CheckSquare },
   {
     to: '/neuro',
-    label: 'Neuro-Hub',
+    label: 'Zona de Flujo',
     plotyIcon: 'solar:bolt-circle-bold-duotone',
     showClaimableBadge: true,
   },
@@ -121,7 +121,7 @@ export const Sidebar: React.FC = () => {
           </span>
         </div>
         <p className="text-xs text-theme-text-secondary leading-relaxed">
-          Diseño Tactile Bento con soporte completo para programación funcional y recompensas dopamínicas.
+          Diseño Tactile Bento con soporte completo para programación funcional y recompensas inmediatas.
         </p>
       </div>
     </aside>

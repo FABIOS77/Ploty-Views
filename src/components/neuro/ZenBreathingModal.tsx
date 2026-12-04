@@ -90,7 +90,7 @@ export const ZenBreathingModal: React.FC<ZenBreathingModalProps> = ({
         if (!res.cappedToday && res.xpAwarded > 0) {
           dispatch(
             queueRewardNotification({
-              title: 'Respiración Zen GABA',
+              title: 'Pausa Zen',
               xp: res.xpAwarded,
               coins: 0,
               leveledUp: Boolean(res.leveledUp),
@@ -209,7 +209,7 @@ export const ZenBreathingModal: React.FC<ZenBreathingModalProps> = ({
                 <div>
                   <span className="inline-flex items-center gap-1 rounded-full border border-teal-500/30 bg-teal-500/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-teal-500">
                     <Wind className="h-3 w-3" />
-                    Modo Zen GABA
+                    Pausa Zen
                   </span>
                   <h2
                     id="zen-modal-title"
@@ -342,8 +342,8 @@ export const ZenBreathingModal: React.FC<ZenBreathingModalProps> = ({
 
                 {!completionResult.cappedToday ? (
                   <p className="mt-2 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm font-medium text-theme-text">
-                    Tu sistema nervioso se ha regulado. +{completionResult.xpAwarded}{' '}
-                    XP serenos
+                    Mente despejada y recargada. +{completionResult.xpAwarded}{' '}
+                    XP de equilibrio.
                   </p>
                 ) : (
                   <p className="mt-2 rounded-2xl border border-teal-500/30 bg-teal-500/10 px-4 py-3 text-sm text-theme-text-secondary">

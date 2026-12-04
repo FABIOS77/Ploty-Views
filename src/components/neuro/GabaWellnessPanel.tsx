@@ -36,7 +36,7 @@ const getLoadLevelMeta = (loadLevel: WellnessLoadLevel) => {
         badgeClass:
           'border-amber-500/40 bg-amber-500/15 text-amber-500',
         fallbackMessage:
-          'Tu carga cognitiva está elevada. Una pausa breve de 30 segundos te ayudará a mantener claridad.',
+          'Tu ritmo de trabajo está elevado. Una pausa breve de 30 segundos te ayudará a mantener claridad.',
       };
     case 'OPTIMAL':
     default:
@@ -87,7 +87,7 @@ export const GabaWellnessPanel: React.FC<GabaWellnessPanelProps> = ({
 
   return (
     <section
-      aria-label="Bienestar y Calma GABA"
+      aria-label="Bienestar y Equilibrio"
       className="flex flex-col justify-between rounded-2xl border border-theme-border bg-theme-card p-5 shadow-sm transition-colors sm:p-6"
     >
       <div>
@@ -102,7 +102,7 @@ export const GabaWellnessPanel: React.FC<GabaWellnessPanelProps> = ({
                 Semáforo de Bienestar
               </h2>
               <p className="text-xs text-theme-text-secondary">
-                Regulación GABA y protección anti-burnout.
+                Equilibrio diario y protección contra el agotamiento.
               </p>
             </div>
           </div>

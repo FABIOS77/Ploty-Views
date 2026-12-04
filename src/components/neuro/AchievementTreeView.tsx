@@ -57,8 +57,8 @@ const BRANCH_ORDER: readonly AchievementBranch[] = [
 const BRANCH_CONFIG: Readonly<Record<AchievementBranch, BranchVisualConfig>> = {
   DOPAMINE: {
     id: 'DOPAMINE',
-    name: 'Dopamina',
-    subtitle: 'Impulso y Progreso',
+    name: 'Impulso',
+    subtitle: 'Metas y Progreso',
     icon: 'solar:bolt-bold-duotone',
     confettiColors: ['#F59E0B', '#FBBF24', '#FDE047'],
     accentText: 'text-amber-500',
@@ -72,8 +72,8 @@ const BRANCH_CONFIG: Readonly<Record<AchievementBranch, BranchVisualConfig>> = {
   },
   NORADRENALINE: {
     id: 'NORADRENALINE',
-    name: 'Noradrenalina',
-    subtitle: 'Enfoque y Reto',
+    name: 'Enfoque',
+    subtitle: 'Concentración y Reto',
     icon: 'solar:flame-bold-duotone',
     confettiColors: ['#F97316', '#EF4444', '#FB923C'],
     accentText: 'text-orange-500',
@@ -87,8 +87,8 @@ const BRANCH_CONFIG: Readonly<Record<AchievementBranch, BranchVisualConfig>> = {
   },
   GABA: {
     id: 'GABA',
-    name: 'GABA',
-    subtitle: 'Calma y Sostenibilidad',
+    name: 'Calma',
+    subtitle: 'Bienestar y Constancia',
     icon: 'solar:leaf-bold-duotone',
     confettiColors: ['#10B981', '#14B8A6', '#34D399'],
     accentText: 'text-emerald-500',
@@ -701,7 +701,7 @@ export const AchievementTreeView: React.FC<AchievementTreeViewProps> = ({
             </div>
             <div>
               <h3 className="text-base font-bold text-theme-text leading-tight">
-                Árbol de Logros Neuro-Adaptativo
+                Árbol de Logros Progresivo
               </h3>
               <p className="mt-0.5 text-sm text-theme-text-secondary tabular-nums">
                 {claimedNodes} / {totalNodes} logros desbloqueados

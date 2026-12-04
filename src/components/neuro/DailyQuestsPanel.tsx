@@ -84,7 +84,7 @@ export const DailyQuestsPanel: React.FC<DailyQuestsPanelProps> = ({
               Retos Relámpago del Día
             </h2>
             <p className="text-xs text-theme-text-secondary">
-              Objetivos dinámicos de dopamina y enfoque que se renuevan cada 24 h UTC.
+              Objetivos diarios de impulso y enfoque que se renuevan cada 24 h UTC.
             </p>
           </div>
         </div>

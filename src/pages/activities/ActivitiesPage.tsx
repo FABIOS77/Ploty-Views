@@ -637,7 +637,7 @@ export const ActivitiesPage: React.FC = () => {
             Actividades & Metas Cuantitativas
           </h2>
           <p className="text-sm text-theme-text-secondary max-w-xl">
-            Crea tareas de proyecto o metas independientes con contadores incrementales, supera micro-hitos y desbloquea recompensas dopamínicas en tiempo real.
+            Crea tareas de proyecto o metas independientes con contadores incrementales, supera micro-hitos y desbloquea recompensas en tiempo real.
           </p>
         </div>
 
@@ -1300,7 +1300,7 @@ export const ActivitiesPage: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => navigate(`/neuro?activityId=${act.id}`)}
-                                title="Iniciar Sprint de Enfoque (Noradrenalina) para esta meta"
+                                title="Iniciar Sprint de Enfoque para esta meta"
                                 className="w-full py-2 px-3 rounded-2xl bg-theme-elevated hover:bg-theme-primary/15 text-theme-text hover:text-theme-primary border border-theme-border hover:border-theme-primary/40 font-black text-[11px] tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                               >
                                 <PlotyIcon
@@ -1332,7 +1332,7 @@ export const ActivitiesPage: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => navigate(`/neuro?activityId=${act.id}`)}
-                              title="Iniciar Sprint de Enfoque (Noradrenalina) para esta actividad"
+                              title="Iniciar Sprint de Enfoque para esta actividad"
                               className={`${
                                 isPending ? 'shrink-0 px-3.5' : 'w-full px-3'
                               } py-2 rounded-2xl bg-theme-elevated hover:bg-theme-primary/15 text-theme-text hover:text-theme-primary border border-theme-border hover:border-theme-primary/40 font-black text-[11px] tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer`}

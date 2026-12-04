@@ -6,6 +6,8 @@ import {
   THEME_CYBERPUNK_NEON,
   THEME_SOLAR_GOLD,
   THEME_EMERALD_MATRIX,
+  THEME_CRIMSON_RUBY,
+  THEME_ROYAL_EMERALD,
   resolveThemeTokens,
   applyThemeToDocument,
   computeRgbRelativeLuminance,
@@ -14,12 +16,14 @@ import {
 
 const RGB_CHANNEL_REGEX = /^\d{1,3} \d{1,3} \d{1,3}$/;
 
-const ALL_FIVE_THEMES: readonly ThemeTokens[] = [
+const ALL_SEVEN_THEMES: readonly ThemeTokens[] = [
   THEME_TACTILE_BENTO,
   THEME_INDIGO_OBSIDIAN,
   THEME_CYBERPUNK_NEON,
   THEME_SOLAR_GOLD,
   THEME_EMERALD_MATRIX,
+  THEME_CRIMSON_RUBY,
+  THEME_ROYAL_EMERALD,
 ];
 
 const computeContrastRatio = (rgbA: string, rgbB: string): number => {
@@ -94,12 +98,105 @@ describe('Frontend Theme Resolver (theme-resolver.fp.ts)', () => {
     expect(resolved.canvas).toBe('#181512');
   });
 
-  it('resolves Emerald Matrix Hacker theme accurately', () => {
+  it('resolves Emerald Matrix Hacker theme accurately without colliding with Royal Emerald aliases', () => {
     const resolved = resolveThemeTokens({ code: 'THEME_EMERALD_MATRIX' });
     expect(resolved).toEqual(THEME_EMERALD_MATRIX);
     expect(resolved.primaryColor).toBe('#10B981');
     expect(resolved.accentColor).toBe('#34D399');
     expect(resolved.canvas).toBe('#06140E');
+
+    expect(resolveThemeTokens({ code: 'emerald_matrix' })).toEqual(THEME_EMERALD_MATRIX);
+    expect(resolveThemeTokens({ code: 'THEME_MATRIX' })).toEqual(THEME_EMERALD_MATRIX);
+    expect(resolveThemeTokens({ code: 'matrix' })).toEqual(THEME_EMERALD_MATRIX);
+  });
+
+  it('resolves Crimson Ruby Executive theme and all normalized aliases accurately', () => {
+    const aliases = [
+      'THEME_CRIMSON_RUBY',
+      'theme_crimson_ruby',
+      'crimson_ruby',
+      'CRIMSON_RUBY',
+      'crimson-ruby',
+      'ruby',
+      'RUBY',
+      'THEME_RUBY',
+      'crimson ruby executive',
+      'Crimson Ruby Executive',
+    ];
+
+    for (const alias of aliases) {
+      const resolved = resolveThemeTokens({ code: alias });
+      expect(resolved, `alias=${alias}`).toEqual(THEME_CRIMSON_RUBY);
+      expect(resolveThemeTokens(alias), `string alias=${alias}`).toEqual(THEME_CRIMSON_RUBY);
+    }
+
+    expect(THEME_CRIMSON_RUBY.themeCode).toBe('THEME_CRIMSON_RUBY');
+    expect(THEME_CRIMSON_RUBY.name).toBe('Crimson Ruby Executive');
+    expect(THEME_CRIMSON_RUBY.mode).toBe('dark');
+    expect(THEME_CRIMSON_RUBY.canvas).toBe('#0D0608');
+    expect(THEME_CRIMSON_RUBY.card).toBe('#180B0F');
+    expect(THEME_CRIMSON_RUBY.primaryColor).toBe('#E11D48');
+    expect(THEME_CRIMSON_RUBY.accentColor).toBe('#F59E0B');
+    expect(THEME_CRIMSON_RUBY.goldColor).toBe('#FBBF24');
+    expect(THEME_CRIMSON_RUBY.textColor).toBe('#FFF1F2');
+    expect(THEME_CRIMSON_RUBY.rgbCanvas).toBe('13 6 8');
+    expect(THEME_CRIMSON_RUBY.rgbCard).toBe('24 11 15');
+    expect(THEME_CRIMSON_RUBY.rgbElevated).toBe('38 17 23');
+    expect(THEME_CRIMSON_RUBY.rgbPrimary).toBe('225 29 72');
+    expect(THEME_CRIMSON_RUBY.rgbAccent).toBe('245 158 11');
+    expect(THEME_CRIMSON_RUBY.rgbGold).toBe('251 191 36');
+    expect(THEME_CRIMSON_RUBY.rgbTextPrimary).toBe('255 241 242');
+    expect(THEME_CRIMSON_RUBY.rgbTextSecondary).toBe('226 180 188');
+    expect(THEME_CRIMSON_RUBY.rgbTextMuted).toBe('168 121 130');
+    expect(THEME_CRIMSON_RUBY.rgbTextInverse).toBe('255 255 255');
+    expect(THEME_CRIMSON_RUBY.rgbBorder).toBe('63 26 36');
+  });
+
+  it('resolves Royal Emerald & Amber theme and all normalized aliases without colliding with Emerald Matrix', () => {
+    const aliases = [
+      'THEME_ROYAL_EMERALD',
+      'theme_royal_emerald',
+      'royal_emerald',
+      'ROYAL_EMERALD',
+      'royal-emerald',
+      'emerald_amber',
+      'EMERALD_AMBER',
+      'emerald-amber',
+      'THEME_EMERALD_AMBER',
+      'royal emerald & amber',
+      'Royal Emerald & Amber',
+      'royal emerald&amber',
+    ];
+
+    for (const alias of aliases) {
+      const resolved = resolveThemeTokens({ code: alias });
+      expect(resolved, `alias=${alias}`).toEqual(THEME_ROYAL_EMERALD);
+      expect(resolved.themeCode, `must not collide with EMERALD_MATRIX (${alias})`).not.toBe(
+        'THEME_EMERALD_MATRIX',
+      );
+      expect(resolveThemeTokens(alias), `string alias=${alias}`).toEqual(THEME_ROYAL_EMERALD);
+    }
+
+    expect(THEME_ROYAL_EMERALD.themeCode).toBe('THEME_ROYAL_EMERALD');
+    expect(THEME_ROYAL_EMERALD.name).toBe('Royal Emerald & Amber');
+    expect(THEME_ROYAL_EMERALD.mode).toBe('dark');
+    expect(THEME_ROYAL_EMERALD.canvas).toBe('#050D0B');
+    expect(THEME_ROYAL_EMERALD.card).toBe('#0B1915');
+    expect(THEME_ROYAL_EMERALD.primaryColor).toBe('#10B981');
+    expect(THEME_ROYAL_EMERALD.accentColor).toBe('#F59E0B');
+    expect(THEME_ROYAL_EMERALD.goldColor).toBe('#FBBF24');
+    expect(THEME_ROYAL_EMERALD.textColor).toBe('#ECFDF5');
+    expect(THEME_ROYAL_EMERALD.rgbCanvas).toBe('5 13 11');
+    expect(THEME_ROYAL_EMERALD.rgbCard).toBe('11 25 21');
+    expect(THEME_ROYAL_EMERALD.rgbElevated).toBe('18 41 34');
+    expect(THEME_ROYAL_EMERALD.rgbPrimary).toBe('16 185 129');
+    expect(THEME_ROYAL_EMERALD.rgbAccent).toBe('245 158 11');
+    expect(THEME_ROYAL_EMERALD.rgbGold).toBe('251 191 36');
+    expect(THEME_ROYAL_EMERALD.rgbTextPrimary).toBe('236 253 245');
+    expect(THEME_ROYAL_EMERALD.rgbTextSecondary).toBe('167 215 197');
+    expect(THEME_ROYAL_EMERALD.rgbTextMuted).toBe('107 158 140');
+    expect(THEME_ROYAL_EMERALD.rgbTextInverse).toBe('5 46 22');
+    expect(THEME_ROYAL_EMERALD.rgbBorder).toBe('26 61 50');
   });
 
   it('resolves custom theme tokens when user equips a custom shop theme', () => {
@@ -123,7 +220,9 @@ describe('Frontend Theme Resolver (theme-resolver.fp.ts)', () => {
     expect(resolved.rgbPrimary).toBe('170 0 255');
   });
 
-  it('provides valid RGB channel strings ("r g b") for all 11 semantic channels across all 5 themes', () => {
+  it('provides valid RGB channel strings ("r g b") for all 11 semantic channels across all 7 themes', () => {
+    expect(ALL_SEVEN_THEMES).toHaveLength(7);
+
     const rgbFields: (keyof ThemeTokens)[] = [
       'rgbCanvas',
       'rgbCard',
@@ -138,7 +237,7 @@ describe('Frontend Theme Resolver (theme-resolver.fp.ts)', () => {
       'rgbGold',
     ];
 
-    for (const theme of ALL_FIVE_THEMES) {
+    for (const theme of ALL_SEVEN_THEMES) {
       for (const field of rgbFields) {
         const value = theme[field] as string;
         expect(value, `${theme.themeCode}.${field}`).toMatch(RGB_CHANNEL_REGEX);
@@ -151,10 +250,11 @@ describe('Frontend Theme Resolver (theme-resolver.fp.ts)', () => {
     }
   });
 
-  it('enforces WCAG AA luminance and contrast across the light theme and all 4 dark themes', () => {
-    // Light theme: dark primary text (low luminance) on light card
+  it('enforces WCAG AA luminance and contrast across the light theme and all 6 dark themes', () => {
+    // Light theme: dark primary text (low luminance) on light card & elevated surfaces
     expect(THEME_TACTILE_BENTO.mode).toBe('light');
     expect(computeRgbRelativeLuminance(THEME_TACTILE_BENTO.rgbTextPrimary)).toBeLessThan(0.1);
+    expect(computeRgbRelativeLuminance(THEME_TACTILE_BENTO.rgbCard)).toBeGreaterThan(0.8);
     expect(
       computeContrastRatio(THEME_TACTILE_BENTO.rgbTextPrimary, THEME_TACTILE_BENTO.rgbCard),
     ).toBeGreaterThanOrEqual(4.5);
@@ -165,13 +265,16 @@ describe('Frontend Theme Resolver (theme-resolver.fp.ts)', () => {
       computeContrastRatio(THEME_TACTILE_BENTO.rgbTextPrimary, THEME_TACTILE_BENTO.rgbElevated),
     ).toBeGreaterThanOrEqual(4.5);
 
-    // All 4 dark themes: light primary text (high luminance) on dark card & elevated surfaces
+    // All 6 dark themes: light primary text (high luminance) on dark canvas, card & elevated surfaces
     const darkThemes = [
       THEME_INDIGO_OBSIDIAN,
       THEME_CYBERPUNK_NEON,
       THEME_SOLAR_GOLD,
       THEME_EMERALD_MATRIX,
+      THEME_CRIMSON_RUBY,
+      THEME_ROYAL_EMERALD,
     ];
+    expect(darkThemes).toHaveLength(6);
 
     for (const theme of darkThemes) {
       expect(theme.mode, theme.themeCode).toBe('dark');
@@ -180,9 +283,17 @@ describe('Frontend Theme Resolver (theme-resolver.fp.ts)', () => {
         `${theme.themeCode} primary text luminance`,
       ).toBeGreaterThan(0.7);
       expect(
+        computeRgbRelativeLuminance(theme.rgbCanvas),
+        `${theme.themeCode} canvas luminance`,
+      ).toBeLessThan(0.1);
+      expect(
         computeRgbRelativeLuminance(theme.rgbCard),
         `${theme.themeCode} card luminance`,
       ).toBeLessThan(0.1);
+      expect(
+        computeContrastRatio(theme.rgbTextPrimary, theme.rgbCanvas),
+        `${theme.themeCode} primary text vs canvas`,
+      ).toBeGreaterThanOrEqual(4.5);
       expect(
         computeContrastRatio(theme.rgbTextPrimary, theme.rgbCard),
         `${theme.themeCode} primary text vs card`,
@@ -263,5 +374,35 @@ describe('Frontend Theme Resolver (theme-resolver.fp.ts)', () => {
     );
     expect(document.documentElement.getAttribute('data-theme-mode')).toBe('dark');
     expect(document.documentElement.style.colorScheme).toBe('dark');
+
+    // Test switching to Crimson Ruby Executive
+    expect(() => applyThemeToDocument(THEME_CRIMSON_RUBY)).not.toThrow();
+    expect(document.documentElement.style.getPropertyValue('--ploty-canvas')).toBe('#0D0608');
+    expect(document.documentElement.style.getPropertyValue('--ploty-primary')).toBe('#E11D48');
+    expect(document.documentElement.style.getPropertyValue('--ploty-rgb-canvas')).toBe('13 6 8');
+    expect(document.documentElement.style.getPropertyValue('--ploty-rgb-card')).toBe('24 11 15');
+    expect(document.documentElement.style.getPropertyValue('--ploty-rgb-elevated')).toBe('38 17 23');
+    expect(document.documentElement.style.getPropertyValue('--ploty-rgb-primary')).toBe('225 29 72');
+    expect(document.documentElement.style.getPropertyValue('--ploty-rgb-accent')).toBe('245 158 11');
+    expect(document.documentElement.style.getPropertyValue('--ploty-rgb-gold')).toBe('251 191 36');
+    expect(document.documentElement.style.getPropertyValue('--ploty-rgb-text-inverse')).toBe(
+      '255 255 255',
+    );
+    expect(document.documentElement.getAttribute('data-theme-mode')).toBe('dark');
+
+    // Test switching to Royal Emerald & Amber
+    expect(() => applyThemeToDocument(THEME_ROYAL_EMERALD)).not.toThrow();
+    expect(document.documentElement.style.getPropertyValue('--ploty-canvas')).toBe('#050D0B');
+    expect(document.documentElement.style.getPropertyValue('--ploty-primary')).toBe('#10B981');
+    expect(document.documentElement.style.getPropertyValue('--ploty-rgb-canvas')).toBe('5 13 11');
+    expect(document.documentElement.style.getPropertyValue('--ploty-rgb-card')).toBe('11 25 21');
+    expect(document.documentElement.style.getPropertyValue('--ploty-rgb-elevated')).toBe('18 41 34');
+    expect(document.documentElement.style.getPropertyValue('--ploty-rgb-primary')).toBe('16 185 129');
+    expect(document.documentElement.style.getPropertyValue('--ploty-rgb-accent')).toBe('245 158 11');
+    expect(document.documentElement.style.getPropertyValue('--ploty-rgb-gold')).toBe('251 191 36');
+    expect(document.documentElement.style.getPropertyValue('--ploty-rgb-text-inverse')).toBe(
+      '5 46 22',
+    );
+    expect(document.documentElement.getAttribute('data-theme-mode')).toBe('dark');
   });
 });

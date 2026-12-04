@@ -233,7 +233,7 @@ export const FocusTimerPanel: React.FC<FocusTimerPanelProps> = ({
 
   return (
     <section
-      aria-label="Modo Enfoque Noradrenalina"
+      aria-label="Sprint de Enfoque"
       className="relative flex flex-col justify-between rounded-2xl border border-theme-border bg-theme-card p-5 shadow-sm transition-colors sm:p-6"
     >
       {/* Header */}
@@ -249,11 +249,11 @@ export const FocusTimerPanel: React.FC<FocusTimerPanelProps> = ({
               </h2>
               <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-amber-500">
                 <Flame className="h-3 w-3" />
-                Noradrenalina
+                Alta Concentración
               </span>
             </div>
             <p className="text-xs text-theme-text-secondary">
-              Reto acotado con tensión positiva y +20% XP de bono de enfoque.
+              Bloque sin distracciones con +20% XP de bono al completarlo.
             </p>
           </div>
         </div>
@@ -317,7 +317,7 @@ export const FocusTimerPanel: React.FC<FocusTimerPanelProps> = ({
                   className="inline-flex items-center gap-2 rounded-xl border border-teal-500/40 bg-teal-500/15 px-3.5 py-2 text-xs font-semibold text-teal-500 transition hover:bg-teal-500/25 focus:outline-none focus:ring-2 focus:ring-teal-500/40"
                 >
                   <Wind className="h-4 w-4" />
-                  Descomprimir 30 s (Modo Zen GABA)
+                  Pausa de Respiración (30 s)
                 </button>
               )}
             </div>
@@ -471,7 +471,7 @@ export const FocusTimerPanel: React.FC<FocusTimerPanelProps> = ({
           <div className="mt-4 w-full space-y-2 rounded-xl border border-theme-border bg-theme-elevated p-3.5">
             <div className="flex items-center justify-between text-xs">
               <span className="font-semibold text-theme-text-secondary">
-                Tensión de enfoque
+                Ritmo de enfoque
               </span>
               <span className="inline-flex items-center gap-1 font-bold text-amber-500">
                 <Zap className="h-3.5 w-3.5" />
