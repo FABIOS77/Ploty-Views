@@ -8,6 +8,7 @@ import {
   THEME_EMERALD_MATRIX,
   THEME_CRIMSON_RUBY,
   THEME_ROYAL_EMERALD,
+  THEME_AMETHYST_AURA,
   resolveThemeTokens,
   applyThemeToDocument,
   computeRgbRelativeLuminance,
@@ -16,7 +17,7 @@ import {
 
 const RGB_CHANNEL_REGEX = /^\d{1,3} \d{1,3} \d{1,3}$/;
 
-const ALL_SEVEN_THEMES: readonly ThemeTokens[] = [
+const ALL_EIGHT_THEMES: readonly ThemeTokens[] = [
   THEME_TACTILE_BENTO,
   THEME_INDIGO_OBSIDIAN,
   THEME_CYBERPUNK_NEON,
@@ -24,6 +25,7 @@ const ALL_SEVEN_THEMES: readonly ThemeTokens[] = [
   THEME_EMERALD_MATRIX,
   THEME_CRIMSON_RUBY,
   THEME_ROYAL_EMERALD,
+  THEME_AMETHYST_AURA,
 ];
 
 const computeContrastRatio = (rgbA: string, rgbB: string): number => {
@@ -199,6 +201,48 @@ describe('Frontend Theme Resolver (theme-resolver.fp.ts)', () => {
     expect(THEME_ROYAL_EMERALD.rgbBorder).toBe('26 61 50');
   });
 
+  it('resolves Amethyst Aura Executive theme and all normalized aliases accurately', () => {
+    const aliases = [
+      'THEME_AMETHYST_AURA',
+      'theme_amethyst_aura',
+      'amethyst_aura',
+      'AMETHYST_AURA',
+      'amethyst-aura',
+      'amethyst',
+      'AMETHYST',
+      'THEME_AMETHYST',
+      'amethyst aura executive',
+      'Amethyst Aura Executive',
+    ];
+
+    for (const alias of aliases) {
+      const resolved = resolveThemeTokens({ code: alias });
+      expect(resolved, `alias=${alias}`).toEqual(THEME_AMETHYST_AURA);
+      expect(resolveThemeTokens(alias), `string alias=${alias}`).toEqual(THEME_AMETHYST_AURA);
+    }
+
+    expect(THEME_AMETHYST_AURA.themeCode).toBe('THEME_AMETHYST_AURA');
+    expect(THEME_AMETHYST_AURA.name).toBe('Amethyst Aura Executive');
+    expect(THEME_AMETHYST_AURA.mode).toBe('dark');
+    expect(THEME_AMETHYST_AURA.canvas).toBe('#0A0612');
+    expect(THEME_AMETHYST_AURA.card).toBe('#130C21');
+    expect(THEME_AMETHYST_AURA.primaryColor).toBe('#A855F7');
+    expect(THEME_AMETHYST_AURA.accentColor).toBe('#2DD4BF');
+    expect(THEME_AMETHYST_AURA.goldColor).toBe('#FBBF24');
+    expect(THEME_AMETHYST_AURA.textColor).toBe('#F5F3FF');
+    expect(THEME_AMETHYST_AURA.rgbCanvas).toBe('10 6 18');
+    expect(THEME_AMETHYST_AURA.rgbCard).toBe('19 12 33');
+    expect(THEME_AMETHYST_AURA.rgbElevated).toBe('30 19 51');
+    expect(THEME_AMETHYST_AURA.rgbPrimary).toBe('168 85 247');
+    expect(THEME_AMETHYST_AURA.rgbAccent).toBe('45 212 191');
+    expect(THEME_AMETHYST_AURA.rgbGold).toBe('251 191 36');
+    expect(THEME_AMETHYST_AURA.rgbTextPrimary).toBe('245 243 255');
+    expect(THEME_AMETHYST_AURA.rgbTextSecondary).toBe('196 181 253');
+    expect(THEME_AMETHYST_AURA.rgbTextMuted).toBe('139 122 168');
+    expect(THEME_AMETHYST_AURA.rgbTextInverse).toBe('10 6 18');
+    expect(THEME_AMETHYST_AURA.rgbBorder).toBe('46 29 77');
+  });
+
   it('resolves custom theme tokens when user equips a custom shop theme', () => {
     const customTheme = {
       code: 'THEME_CUSTOM_SYNTH',
@@ -220,8 +264,8 @@ describe('Frontend Theme Resolver (theme-resolver.fp.ts)', () => {
     expect(resolved.rgbPrimary).toBe('170 0 255');
   });
 
-  it('provides valid RGB channel strings ("r g b") for all 11 semantic channels across all 7 themes', () => {
-    expect(ALL_SEVEN_THEMES).toHaveLength(7);
+  it('provides valid RGB channel strings ("r g b") for all 11 semantic channels across all 8 themes', () => {
+    expect(ALL_EIGHT_THEMES).toHaveLength(8);
 
     const rgbFields: (keyof ThemeTokens)[] = [
       'rgbCanvas',
@@ -237,7 +281,7 @@ describe('Frontend Theme Resolver (theme-resolver.fp.ts)', () => {
       'rgbGold',
     ];
 
-    for (const theme of ALL_SEVEN_THEMES) {
+    for (const theme of ALL_EIGHT_THEMES) {
       for (const field of rgbFields) {
         const value = theme[field] as string;
         expect(value, `${theme.themeCode}.${field}`).toMatch(RGB_CHANNEL_REGEX);
@@ -250,7 +294,7 @@ describe('Frontend Theme Resolver (theme-resolver.fp.ts)', () => {
     }
   });
 
-  it('enforces WCAG AA luminance and contrast across the light theme and all 6 dark themes', () => {
+  it('enforces WCAG AA luminance and contrast across the light theme and all 7 dark themes', () => {
     // Light theme: dark primary text (low luminance) on light card & elevated surfaces
     expect(THEME_TACTILE_BENTO.mode).toBe('light');
     expect(computeRgbRelativeLuminance(THEME_TACTILE_BENTO.rgbTextPrimary)).toBeLessThan(0.1);
@@ -265,7 +309,7 @@ describe('Frontend Theme Resolver (theme-resolver.fp.ts)', () => {
       computeContrastRatio(THEME_TACTILE_BENTO.rgbTextPrimary, THEME_TACTILE_BENTO.rgbElevated),
     ).toBeGreaterThanOrEqual(4.5);
 
-    // All 6 dark themes: light primary text (high luminance) on dark canvas, card & elevated surfaces
+    // All 7 dark themes: light primary text (high luminance) on dark canvas, card & elevated surfaces
     const darkThemes = [
       THEME_INDIGO_OBSIDIAN,
       THEME_CYBERPUNK_NEON,
@@ -273,8 +317,9 @@ describe('Frontend Theme Resolver (theme-resolver.fp.ts)', () => {
       THEME_EMERALD_MATRIX,
       THEME_CRIMSON_RUBY,
       THEME_ROYAL_EMERALD,
+      THEME_AMETHYST_AURA,
     ];
-    expect(darkThemes).toHaveLength(6);
+    expect(darkThemes).toHaveLength(7);
 
     for (const theme of darkThemes) {
       expect(theme.mode, theme.themeCode).toBe('dark');
@@ -402,6 +447,22 @@ describe('Frontend Theme Resolver (theme-resolver.fp.ts)', () => {
     expect(document.documentElement.style.getPropertyValue('--ploty-rgb-gold')).toBe('251 191 36');
     expect(document.documentElement.style.getPropertyValue('--ploty-rgb-text-inverse')).toBe(
       '5 46 22',
+    );
+    expect(document.documentElement.getAttribute('data-theme-mode')).toBe('dark');
+
+    // Test switching to Amethyst Aura Executive
+    expect(() => applyThemeToDocument(THEME_AMETHYST_AURA)).not.toThrow();
+    expect(document.documentElement.style.getPropertyValue('--ploty-canvas')).toBe('#0A0612');
+    expect(document.documentElement.style.getPropertyValue('--ploty-primary')).toBe('#A855F7');
+    expect(document.documentElement.style.getPropertyValue('--ploty-accent')).toBe('#2DD4BF');
+    expect(document.documentElement.style.getPropertyValue('--ploty-rgb-canvas')).toBe('10 6 18');
+    expect(document.documentElement.style.getPropertyValue('--ploty-rgb-card')).toBe('19 12 33');
+    expect(document.documentElement.style.getPropertyValue('--ploty-rgb-elevated')).toBe('30 19 51');
+    expect(document.documentElement.style.getPropertyValue('--ploty-rgb-primary')).toBe('168 85 247');
+    expect(document.documentElement.style.getPropertyValue('--ploty-rgb-accent')).toBe('45 212 191');
+    expect(document.documentElement.style.getPropertyValue('--ploty-rgb-gold')).toBe('251 191 36');
+    expect(document.documentElement.style.getPropertyValue('--ploty-rgb-text-inverse')).toBe(
+      '10 6 18',
     );
     expect(document.documentElement.getAttribute('data-theme-mode')).toBe('dark');
   });

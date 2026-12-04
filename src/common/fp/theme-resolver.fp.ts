@@ -1,6 +1,6 @@
 /**
  * Pure Functional Theme Resolver for Ploty-Views
- * Manages 7 contrasting dynamic themes (2 free base themes + 5 unlockable themes),
+ * Manages 8 contrasting dynamic themes (2 free base themes + 6 unlockable themes),
  * WCAG AA semantic RGB channel tokens, live previewing, and runtime CSS variable injection.
  */
 
@@ -347,6 +347,45 @@ export const THEME_ROYAL_EMERALD: Readonly<ThemeTokens> = Object.freeze({
   rgbGold: '251 191 36',
 });
 
+/**
+ * Unlockable Theme: Amethyst Aura Executive (Plum Obsidian, Amethyst Violet & Mint Turquoise)
+ */
+export const THEME_AMETHYST_AURA: Readonly<ThemeTokens> = Object.freeze({
+  white: '#FFFFFF',
+  charcoal: '#06030C',
+  periwinkle: '#A855F7',
+  coral: '#2DD4BF',
+  gold: '#FBBF24',
+  sage: '#130C21',
+  canvas: '#0A0612',
+  card: '#130C21',
+  dark: '#06030C',
+  primaryColor: '#A855F7',
+  backgroundColor: '#0A0612',
+  accentColor: '#2DD4BF',
+  goldColor: '#FBBF24',
+  textColor: '#F5F3FF',
+  textDarkColor: '#FFFFFF',
+  shadow: '4px 4px 0px 0px #A855F7',
+  glowEffect: true,
+  confettiColors: Object.freeze(['#A855F7', '#2DD4BF', '#FBBF24', '#C4B5FD', '#F5F3FF']),
+  themeCode: 'THEME_AMETHYST_AURA',
+  name: 'Amethyst Aura Executive',
+
+  mode: 'dark',
+  rgbCanvas: '10 6 18',
+  rgbCard: '19 12 33',
+  rgbElevated: '30 19 51',
+  rgbTextPrimary: '245 243 255',
+  rgbTextSecondary: '196 181 253',
+  rgbTextMuted: '139 122 168',
+  rgbTextInverse: '10 6 18',
+  rgbBorder: '46 29 77',
+  rgbPrimary: '168 85 247',
+  rgbAccent: '45 212 191',
+  rgbGold: '251 191 36',
+});
+
 export const THEME_DEFAULT = THEME_TACTILE_BENTO;
 export const THEME_DEFAULT_PLOTY = THEME_INDIGO_OBSIDIAN;
 export const THEME_INDIGO_CORE = THEME_INDIGO_OBSIDIAN;
@@ -412,6 +451,13 @@ export const THEME_CATALOG_REGISTRY: Readonly<Record<string, Readonly<ThemeToken
   EMERALD_AMBER: THEME_ROYAL_EMERALD,
   ROYAL_EMERALD_AND_AMBER: THEME_ROYAL_EMERALD,
   ROYAL_EMERALD_AMBER: THEME_ROYAL_EMERALD,
+
+  // Amethyst Aura Executive aliases
+  THEME_AMETHYST_AURA,
+  THEME_AMETHYST: THEME_AMETHYST_AURA,
+  AMETHYST_AURA: THEME_AMETHYST_AURA,
+  AMETHYST: THEME_AMETHYST_AURA,
+  AMETHYST_AURA_EXECUTIVE: THEME_AMETHYST_AURA,
 });
 
 export const LEVEL_0_PALETTE = THEME_TACTILE_BENTO;
